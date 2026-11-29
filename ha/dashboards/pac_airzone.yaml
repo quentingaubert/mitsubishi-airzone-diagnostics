@@ -1,0 +1,402 @@
+# Tableau de bord PAC Mitsubishi / Airzone — géré dans le repo mitsubishi-airzone-diagnostics
+title: PAC Airzone
+views:
+  # ---------------------------------------------------------------------------
+  - title: Vue d'ensemble
+    path: apercu
+    icon: mdi:heat-pump
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: État de la PAC
+          - type: tile
+            entity: binary_sensor.pac_anomalie_rendement
+            name: Anomalie de rendement
+          - type: tile
+            entity: sensor.pac_mode_systeme
+            name: Mode
+          - type: tile
+            entity: sensor.pac_zones_en_demande
+            name: Zones en demande
+          - type: tile
+            entity: sensor.pac_puissance_maison_15_min
+            name: Puissance maison (moy. 15 min)
+          - type: tile
+            entity: sensor.gallargues_le_montueux_temperature
+            name: Extérieur (Météo-France)
+          - type: tile
+            entity: sensor.pac_vitesse_unite_airzone_mitsubishi
+            name: Vitesse unité (R80)
+          - type: tile
+            entity: binary_sensor.pac_erreur_communication_passerelle
+            name: Com. passerelle MEL
+          - type: tile
+            entity: sensor.pac_code_erreur_unite
+            name: Code unité (R80)
+          - type: tile
+            entity: binary_sensor.pac_modbus_muet
+            name: Modbus
+          - type: tile
+            entity: sensor.pac_anomalie_aujourd_hui
+            name: Anomalie aujourd'hui
+          - type: tile
+            entity: sensor.pac_anomalie_7_jours
+            name: Anomalie 7 jours
+      - type: grid
+        cards:
+          - type: heading
+            heading: Zones
+          - type: thermostat
+            entity: climate.salon
+            name: Salon (maître)
+          - type: thermostat
+            entity: climate.ch_mae
+            name: Ch. Maé
+          - type: thermostat
+            entity: climate.bureau
+            name: Ch. Lou
+          - type: thermostat
+            entity: climate.ch_parents
+            name: Ch. parents
+          - type: thermostat
+            entity: climate.ch_amis
+            name: Ch. amis
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Dernières 24 h
+          - type: history-graph
+            title: Températures des zones
+            hours_to_show: 24
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_salon_temperature
+                name: Salon
+              - entity: sensor.pac_ch_mae_temperature
+                name: Maé
+              - entity: sensor.pac_ch_lou_temperature
+                name: Lou
+              - entity: sensor.pac_ch_parents_temperature
+                name: Parents
+              - entity: sensor.pac_ch_amis_temperature
+                name: Amis
+              - entity: sensor.pac_salon_consigne
+                name: Consigne salon
+          - type: history-graph
+            title: Puissance maison (Linky) et sollicitation
+            hours_to_show: 24
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.0x00158d000638db56_papp
+                name: Puissance apparente
+              - entity: sensor.pac_puissance_maison_15_min
+                name: Moyenne 15 min
+          - type: history-graph
+            title: Demande par zone
+            hours_to_show: 24
+            grid_options: {columns: full}
+            entities:
+              - entity: binary_sensor.pac_salon_demande
+                name: Salon
+              - entity: binary_sensor.pac_ch_mae_demande
+                name: Maé
+              - entity: binary_sensor.pac_ch_lou_demande
+                name: Lou
+              - entity: binary_sensor.pac_ch_parents_demande
+                name: Parents
+              - entity: binary_sensor.pac_ch_amis_demande
+                name: Amis
+              - entity: binary_sensor.pac_anomalie_rendement
+                name: Anomalie
+
+  # ---------------------------------------------------------------------------
+  - title: Performance
+    path: performance
+    icon: mdi:chart-line
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Indicateurs globaux
+          - type: tile
+            entity: sensor.pac_ecart_moyen_zones_en_demande
+            name: Écart moyen (zones en demande)
+          - type: tile
+            entity: sensor.pac_progression_moyenne_zones_en_demande
+            name: Progression moyenne
+          - type: markdown
+            content: >-
+              **Détecteur d'anomalie** : actif si au moins 2 zones sont en demande,
+              écart moyen ≥ 0,5 K, progression < 0,1 K/h et puissance maison
+              (moyenne 15 min) < 2000 VA, pendant 45 min d'affilée.
+              Notification iPhone + journal à l'entrée et à la sortie.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Par zone
+          - type: entities
+            title: Écart à la consigne (K)
+            entities:
+              - entity: sensor.pac_salon_ecart_consigne
+                name: Salon
+              - entity: sensor.pac_ch_mae_ecart_consigne
+                name: Maé
+              - entity: sensor.pac_ch_lou_ecart_consigne
+                name: Lou
+              - entity: sensor.pac_ch_parents_ecart_consigne
+                name: Parents
+              - entity: sensor.pac_ch_amis_ecart_consigne
+                name: Amis
+          - type: entities
+            title: Vitesse de variation (K/h, fenêtre 30 min)
+            entities:
+              - entity: sensor.pac_z4_vitesse_temperature
+                name: Salon
+              - entity: sensor.pac_z2_vitesse_temperature
+                name: Maé
+              - entity: sensor.pac_z3_vitesse_temperature
+                name: Lou
+              - entity: sensor.pac_z6_vitesse_temperature
+                name: Parents
+              - entity: sensor.pac_z1_vitesse_temperature
+                name: Amis
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Dynamique (48 h)
+          - type: history-graph
+            title: Écart moyen et progression
+            hours_to_show: 48
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_ecart_moyen_zones_en_demande
+                name: Écart moyen (K)
+              - entity: sensor.pac_progression_moyenne_zones_en_demande
+                name: Progression (K/h)
+          - type: history-graph
+            title: Zones en demande
+            hours_to_show: 48
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_zones_en_demande
+          - type: statistics-graph
+            title: Puissance maison — moyenne horaire (7 jours)
+            period: hour
+            days_to_show: 7
+            stat_types: [mean, max]
+            chart_type: line
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_puissance_maison
+                name: Puissance maison
+
+  # ---------------------------------------------------------------------------
+  - title: Machine (Modbus)
+    path: modbus
+    icon: mdi:chip
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Système Airzone
+          - type: entities
+            entities:
+              - entity: sensor.pac_mode_systeme
+                name: Mode (R0)
+              - type: attribute
+                entity: sensor.pac_mode_systeme
+                attribute: vitesse_systeme
+                name: Vitesse système (R0)
+              - entity: sensor.pac_horloge_centrale
+                name: Horloge centrale (R4)
+              - type: attribute
+                entity: sensor.pac_horloge_centrale
+                attribute: decalage_min
+                name: Décalage horloge (min)
+                suffix: min
+              - entity: binary_sensor.pac_horloge_centrale_decalee
+                name: Horloge décalée / figée
+              - entity: sensor.pac_consigne_minimale_systeme
+                name: Consigne min. (R18)
+              - entity: sensor.pac_registre_systeme_r19
+                name: R19 (non documenté)
+              - entity: sensor.pac_registre_systeme_r20
+                name: R20 (non documenté)
+      - type: grid
+        cards:
+          - type: heading
+            heading: Lien avec la Mitsubishi
+          - type: entities
+            entities:
+              - entity: binary_sensor.pac_erreur_communication_passerelle
+                name: Erreur com. passerelle (R48 b3)
+              - type: attribute
+                entity: binary_sensor.pac_erreur_communication_passerelle
+                attribute: r48_hex
+                name: R48 brut
+              - entity: sensor.pac_vitesse_unite_airzone_mitsubishi
+                name: Vitesse unité (R80 b13-15)
+              - entity: sensor.pac_code_erreur_unite
+                name: Octet erreur unité (R80 b0-7)
+              - type: attribute
+                entity: sensor.pac_code_erreur_unite
+                attribute: fabricant
+                name: Fabricant (R80 b8-11)
+              - type: attribute
+                entity: sensor.pac_code_erreur_unite
+                attribute: r80_hex
+                name: R80 brut
+              - entity: binary_sensor.pac_modbus_muet
+                name: Modbus sans réponse
+      - type: grid
+        cards:
+          - type: heading
+            heading: État des zones (R9)
+          - type: entities
+            entities:
+              - entity: sensor.pac_salon_etat_r9
+                name: Salon
+              - entity: sensor.pac_ch_mae_etat_r9
+                name: Maé
+              - entity: sensor.pac_ch_lou_etat_r9
+                name: Lou
+              - entity: sensor.pac_ch_parents_etat_r9
+                name: Parents
+              - entity: sensor.pac_ch_amis_etat_r9
+                name: Amis
+              - entity: binary_sensor.pac_salon_erreur_zone
+                name: Erreur zone salon (R13)
+              - entity: binary_sensor.pac_ch_mae_erreur_zone
+                name: Erreur zone Maé
+              - entity: binary_sensor.pac_ch_lou_erreur_zone
+                name: Erreur zone Lou
+              - entity: binary_sensor.pac_ch_parents_erreur_zone
+                name: Erreur zone parents
+              - entity: binary_sensor.pac_ch_amis_erreur_zone
+                name: Erreur zone amis
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Registres bruts (historisés)
+          - type: entities
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.airzone_brut_systeme
+                name: Système R0–R24
+              - entity: sensor.airzone_brut_zone_4
+                name: Zone 4 salon R0–R13
+              - entity: sensor.airzone_brut_zone_2
+                name: Zone 2 Maé
+              - entity: sensor.airzone_brut_zone_3
+                name: Zone 3 Lou
+              - entity: sensor.airzone_brut_zone_6
+                name: Zone 6 parents
+              - entity: sensor.airzone_brut_zone_1
+                name: Zone 1 amis
+              - entity: sensor.airzone_brut_r48_passerelle
+                name: R48
+              - entity: sensor.airzone_brut_r80_unite
+                name: R80
+          - type: history-graph
+            title: Vitesse unité et erreurs (7 jours)
+            hours_to_show: 168
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_vitesse_unite_airzone_mitsubishi
+              - entity: sensor.pac_code_erreur_unite
+              - entity: binary_sensor.pac_erreur_communication_passerelle
+              - entity: sensor.pac_registre_systeme_r20
+          - type: logbook
+            title: Journal PAC
+            hours_to_show: 168
+            grid_options: {columns: full}
+            target:
+              entity_id:
+                - binary_sensor.pac_anomalie_rendement
+                - binary_sensor.pac_erreur_communication_passerelle
+                - sensor.pac_code_erreur_unite
+                - sensor.pac_vitesse_unite_airzone_mitsubishi
+                - sensor.pac_mode_systeme
+                - binary_sensor.pac_modbus_muet
+
+  # ---------------------------------------------------------------------------
+  - title: Historique
+    path: historique
+    icon: mdi:history
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Long terme (statistiques horaires, conservées indéfiniment)
+          - type: statistics-graph
+            title: Températures des zones — moyenne horaire (30 jours)
+            period: hour
+            days_to_show: 30
+            stat_types: [mean]
+            chart_type: line
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_salon_temperature
+                name: Salon
+              - entity: sensor.pac_ch_mae_temperature
+                name: Maé
+              - entity: sensor.pac_ch_lou_temperature
+                name: Lou
+              - entity: sensor.pac_ch_parents_temperature
+                name: Parents
+              - entity: sensor.pac_ch_amis_temperature
+                name: Amis
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Extérieur
+          - type: statistics-graph
+            title: Zones en demande et écart moyen — moyenne journalière (90 jours)
+            period: day
+            days_to_show: 90
+            stat_types: [mean]
+            chart_type: line
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_zones_en_demande
+                name: Zones en demande
+              - entity: sensor.pac_ecart_moyen_zones_en_demande
+                name: Écart moyen (K)
+          - type: statistics-graph
+            title: Puissance maison — moyenne journalière (90 jours)
+            period: day
+            days_to_show: 90
+            stat_types: [mean, max]
+            chart_type: bar
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_puissance_maison
+                name: Puissance maison
+          - type: history-graph
+            title: Températures — 7 jours (détail)
+            hours_to_show: 168
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_salon_temperature
+                name: Salon
+              - entity: sensor.pac_ch_mae_temperature
+                name: Maé
+              - entity: sensor.pac_ch_lou_temperature
+                name: Lou
+              - entity: sensor.pac_ch_parents_temperature
+                name: Parents
+              - entity: sensor.pac_ch_amis_temperature
+                name: Amis
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Extérieur

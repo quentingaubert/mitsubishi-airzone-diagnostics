@@ -1,0 +1,579 @@
+# =============================================================================
+# PAC Mitsubishi PEAD-M71JA / SUZ-M71VA pilotée par Airzone — surveillance
+# Généré par scripts/gen_ha_package.py — NE PAS ÉDITER À LA MAIN
+# Modbus TCP Airzone : LECTURE SEULE (FC03). Aucun service d'écriture n'est utilisé.
+# =============================================================================
+
+recorder:
+  purge_keep_days: 90
+
+modbus:
+  - name: airzone
+    type: tcp
+    host: 192.168.1.32
+    port: 502
+    timeout: 5
+    message_wait_milliseconds: 100
+    sensors:
+      # Blocs bruts : la valeur d'état = registres séparés par des virgules (historisés tels quels)
+      - name: "Airzone brut systeme"
+        unique_id: airzone_brut_systeme
+        slave: 1
+        address: 0
+        input_type: holding
+        count: 25
+        data_type: custom
+        structure: ">25H"
+        precision: 0
+        scan_interval: 30
+      - name: "Airzone brut R48 passerelle"
+        unique_id: airzone_brut_r48
+        slave: 1
+        address: 48
+        input_type: holding
+        data_type: uint16
+        scan_interval: 30
+      - name: "Airzone brut R80 unite"
+        unique_id: airzone_brut_r80
+        slave: 1
+        address: 80
+        input_type: holding
+        data_type: uint16
+        scan_interval: 30
+      - name: "Airzone brut zone 1"
+        unique_id: airzone_brut_zone_1
+        slave: 1
+        address: 256
+        input_type: holding
+        count: 14
+        data_type: custom
+        structure: ">14H"
+        precision: 0
+        scan_interval: 30
+      - name: "Airzone brut zone 2"
+        unique_id: airzone_brut_zone_2
+        slave: 1
+        address: 512
+        input_type: holding
+        count: 14
+        data_type: custom
+        structure: ">14H"
+        precision: 0
+        scan_interval: 30
+      - name: "Airzone brut zone 3"
+        unique_id: airzone_brut_zone_3
+        slave: 1
+        address: 768
+        input_type: holding
+        count: 14
+        data_type: custom
+        structure: ">14H"
+        precision: 0
+        scan_interval: 30
+      - name: "Airzone brut zone 4"
+        unique_id: airzone_brut_zone_4
+        slave: 1
+        address: 1024
+        input_type: holding
+        count: 14
+        data_type: custom
+        structure: ">14H"
+        precision: 0
+        scan_interval: 30
+      - name: "Airzone brut zone 6"
+        unique_id: airzone_brut_zone_6
+        slave: 1
+        address: 1536
+        input_type: holding
+        count: 14
+        data_type: custom
+        structure: ">14H"
+        precision: 0
+        scan_interval: 30
+
+template:
+  - sensor:
+      - name: "PAC mode système"
+        unique_id: pac_mode_systeme
+        icon: mdi:hvac
+        availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
+        state: >
+          {% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}
+          {% set m = r[0] % 512 %}
+          {{ {0:'Arrêt',1:'Froid',2:'Plancher chauffant',3:'Ventilation',4:'Chauffage air',5:'Chauffage',258:'Chauffage',6:'Déshumidification',7:'Chauffage secours',8:'Plancher rafraîchissant',9:'Froid'}.get(m, 'Inconnu ' ~ m) }}
+        attributes:
+          code: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ r[0] % 512 }}"
+          vitesse_systeme: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ ['Auto','Faible','Moyenne','Élevée'][(r[0] // 512) % 4] }}"
+          registres_hex: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ r | map('string') | list | join(' ') }}"
+      - name: "PAC horloge centrale"
+        unique_id: pac_horloge_centrale
+        icon: mdi:clock-outline
+        availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
+        state: >
+          {% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}
+          {% set v = r[4] %}
+          {{ ['?','Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][v % 8] }} {{ '%02d' % ((v // 8) % 32) }}:{{ '%02d' % ((v // 256) % 64) }}
+        attributes:
+          decalage_min: >
+            {% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}
+            {% set v = r[4] %}
+            {% set c = ((v // 8) % 32) * 60 + (v // 256) % 64 %}
+            {% set n = now().hour * 60 + now().minute %}
+            {% set d = (c - n) %}
+            {{ d - 1440 if d > 720 else (d + 1440 if d < -720 else d) }}
+      - name: "PAC consigne minimale système"
+        unique_id: pac_consigne_min_systeme
+        unit_of_measurement: "°C"
+        device_class: temperature
+        availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
+        state: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ r[18] / 10 }}"
+      - name: "PAC registre système R19"
+        unique_id: pac_sys_r19
+        availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
+        state: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ r[19] }}"
+      - name: "PAC registre système R20"
+        unique_id: pac_sys_r20
+        availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
+        state: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[20] }}"
+      - name: "PAC vitesse unité (Airzone→Mitsubishi)"
+        unique_id: pac_unite_vitesse
+        icon: mdi:fan
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_r80_unite') | is_number }}"
+        state: "{{ (states('sensor.airzone_brut_r80_unite') | int // 8192) % 8 }}"
+      - name: "PAC code erreur unité"
+        unique_id: pac_unite_code_erreur
+        icon: mdi:alert-circle-outline
+        availability: "{{ states('sensor.airzone_brut_r80_unite') | is_number }}"
+        state: "{{ '0x%02X' % (states('sensor.airzone_brut_r80_unite') | int % 256) }}"
+        attributes:
+          fabricant: "{{ {2:'Mitsubishi Electric'}.get((states('sensor.airzone_brut_r80_unite') | int // 256) % 16, 'code ' ~ ((states('sensor.airzone_brut_r80_unite') | int // 256) % 16)) }}"
+          r80_hex: "{{ '0x%04X' % (states('sensor.airzone_brut_r80_unite') | int) }}"
+      - name: "PAC Ch. amis température"
+        unique_id: pac_z1_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[8] / 10 }}"
+      - name: "PAC Ch. amis consigne"
+        unique_id: pac_z1_consigne
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[3] / 10 }}"
+      - name: "PAC Ch. amis écart consigne"
+        unique_id: pac_z1_ecart
+        unit_of_measurement: "K"
+        state_class: measurement
+        icon: mdi:thermometer-alert
+        availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
+        state: >
+          {% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}
+          {% set sign = -1 if (r[0] // 256) % 16 == 1 else 1 %}
+          {{ (sign * (r[3] - r[8]) / 10) | round(1) }}
+      - name: "PAC Ch. amis état (R9)"
+        unique_id: pac_z1_etat_r9
+        icon: mdi:code-brackets
+        availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[9] }}"
+        attributes:
+          zone_on: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ (r[0] // 4) % 2 == 1 }}"
+          mode_zone: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ (r[0] // 256) % 16 }}"
+          maitre: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[4] % 2 == 1 }}"
+          r4_hex: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[4] }}"
+          r7: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[7] }}"
+          temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
+          erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
+      - name: "PAC Ch. Maé température"
+        unique_id: pac_z2_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[8] / 10 }}"
+      - name: "PAC Ch. Maé consigne"
+        unique_id: pac_z2_consigne
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[3] / 10 }}"
+      - name: "PAC Ch. Maé écart consigne"
+        unique_id: pac_z2_ecart
+        unit_of_measurement: "K"
+        state_class: measurement
+        icon: mdi:thermometer-alert
+        availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
+        state: >
+          {% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}
+          {% set sign = -1 if (r[0] // 256) % 16 == 1 else 1 %}
+          {{ (sign * (r[3] - r[8]) / 10) | round(1) }}
+      - name: "PAC Ch. Maé état (R9)"
+        unique_id: pac_z2_etat_r9
+        icon: mdi:code-brackets
+        availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[9] }}"
+        attributes:
+          zone_on: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ (r[0] // 4) % 2 == 1 }}"
+          mode_zone: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ (r[0] // 256) % 16 }}"
+          maitre: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[4] % 2 == 1 }}"
+          r4_hex: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[4] }}"
+          r7: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[7] }}"
+          temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
+          erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
+      - name: "PAC Ch. Lou température"
+        unique_id: pac_z3_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[8] / 10 }}"
+      - name: "PAC Ch. Lou consigne"
+        unique_id: pac_z3_consigne
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[3] / 10 }}"
+      - name: "PAC Ch. Lou écart consigne"
+        unique_id: pac_z3_ecart
+        unit_of_measurement: "K"
+        state_class: measurement
+        icon: mdi:thermometer-alert
+        availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
+        state: >
+          {% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}
+          {% set sign = -1 if (r[0] // 256) % 16 == 1 else 1 %}
+          {{ (sign * (r[3] - r[8]) / 10) | round(1) }}
+      - name: "PAC Ch. Lou état (R9)"
+        unique_id: pac_z3_etat_r9
+        icon: mdi:code-brackets
+        availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[9] }}"
+        attributes:
+          zone_on: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ (r[0] // 4) % 2 == 1 }}"
+          mode_zone: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ (r[0] // 256) % 16 }}"
+          maitre: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[4] % 2 == 1 }}"
+          r4_hex: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[4] }}"
+          r7: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[7] }}"
+          temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
+          erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
+      - name: "PAC Salon température"
+        unique_id: pac_z4_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[8] / 10 }}"
+      - name: "PAC Salon consigne"
+        unique_id: pac_z4_consigne
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[3] / 10 }}"
+      - name: "PAC Salon écart consigne"
+        unique_id: pac_z4_ecart
+        unit_of_measurement: "K"
+        state_class: measurement
+        icon: mdi:thermometer-alert
+        availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
+        state: >
+          {% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}
+          {% set sign = -1 if (r[0] // 256) % 16 == 1 else 1 %}
+          {{ (sign * (r[3] - r[8]) / 10) | round(1) }}
+      - name: "PAC Salon état (R9)"
+        unique_id: pac_z4_etat_r9
+        icon: mdi:code-brackets
+        availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[9] }}"
+        attributes:
+          zone_on: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ (r[0] // 4) % 2 == 1 }}"
+          mode_zone: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ (r[0] // 256) % 16 }}"
+          maitre: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[4] % 2 == 1 }}"
+          r4_hex: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[4] }}"
+          r7: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[7] }}"
+          temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
+          erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
+      - name: "PAC Ch. parents température"
+        unique_id: pac_z6_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[8] / 10 }}"
+      - name: "PAC Ch. parents consigne"
+        unique_id: pac_z6_consigne
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[3] / 10 }}"
+      - name: "PAC Ch. parents écart consigne"
+        unique_id: pac_z6_ecart
+        unit_of_measurement: "K"
+        state_class: measurement
+        icon: mdi:thermometer-alert
+        availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
+        state: >
+          {% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}
+          {% set sign = -1 if (r[0] // 256) % 16 == 1 else 1 %}
+          {{ (sign * (r[3] - r[8]) / 10) | round(1) }}
+      - name: "PAC Ch. parents état (R9)"
+        unique_id: pac_z6_etat_r9
+        icon: mdi:code-brackets
+        availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[9] }}"
+        attributes:
+          zone_on: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ (r[0] // 4) % 2 == 1 }}"
+          mode_zone: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ (r[0] // 256) % 16 }}"
+          maitre: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[4] % 2 == 1 }}"
+          r4_hex: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ '0x%04X' % r[4] }}"
+          r7: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[7] }}"
+          temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
+          erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
+      - name: "PAC puissance maison"
+        unique_id: pac_puissance_maison
+        unit_of_measurement: "VA"
+        device_class: apparent_power
+        state_class: measurement
+        availability: "{{ states('sensor.0x00158d000638db56_papp') | is_number }}"
+        state: "{{ states('sensor.0x00158d000638db56_papp') | float }}"
+      - name: "PAC zones en demande"
+        unique_id: pac_zones_en_demande
+        icon: mdi:home-thermometer
+        state_class: measurement
+        state: >
+          {{ ['binary_sensor.pac_ch_amis_demande', 'binary_sensor.pac_ch_mae_demande', 'binary_sensor.pac_ch_lou_demande', 'binary_sensor.pac_salon_demande', 'binary_sensor.pac_ch_parents_demande'] | select('is_state','on') | list | count }}
+      - name: "PAC écart moyen zones en demande"
+        unique_id: pac_ecart_moyen_demande
+        unit_of_measurement: "K"
+        state_class: measurement
+        state: >
+          {% set ns = namespace(v=[]) %}
+          {% set slug = {1: 'ch_amis', 2: 'ch_mae', 3: 'ch_lou', 4: 'salon', 6: 'ch_parents'} %}
+          {% for z in [1, 2, 3, 4, 6] %}
+            {% if is_state('binary_sensor.pac_' ~ slug[z] ~ '_demande','on') %}
+              {% set ns.v = ns.v + [states('sensor.pac_' ~ slug[z] ~ '_ecart_consigne') | float(0)] %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.v | sum / ns.v | count) | round(2) if ns.v else 0 }}
+      - name: "PAC progression moyenne zones en demande"
+        unique_id: pac_progression_moyenne
+        unit_of_measurement: "K/h"
+        state_class: measurement
+        icon: mdi:trending-up
+        state: >
+          {% set sign = -1 if states('sensor.pac_mode_systeme') == 'Froid' else 1 %}
+          {% set ns = namespace(v=[]) %}
+          {% set slug = {1: 'ch_amis', 2: 'ch_mae', 3: 'ch_lou', 4: 'salon', 6: 'ch_parents'} %}
+          {% for z in [1, 2, 3, 4, 6] %}
+            {% if is_state('binary_sensor.pac_' ~ slug[z] ~ '_demande','on') and states('sensor.pac_z' ~ z ~ '_vitesse_temperature') | is_number %}
+              {% set ns.v = ns.v + [sign * (states('sensor.pac_z' ~ z ~ '_vitesse_temperature') | float)] %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.v | sum / ns.v | count) | round(2) if ns.v else 0 }}
+
+  - binary_sensor:
+      - name: "PAC erreur communication passerelle"
+        unique_id: pac_erreur_com_passerelle
+        device_class: problem
+        availability: "{{ states('sensor.airzone_brut_r48_passerelle') | is_number }}"
+        state: "{{ (states('sensor.airzone_brut_r48_passerelle') | int // 8) % 2 == 1 }}"
+        attributes:
+          r48_hex: "{{ '0x%04X' % (states('sensor.airzone_brut_r48_passerelle') | int(0)) }}"
+      - name: "PAC horloge centrale décalée"
+        unique_id: pac_horloge_decalee
+        device_class: problem
+        state: "{{ state_attr('sensor.pac_horloge_centrale','decalage_min') | int(0) | abs > 5 }}"
+      - name: "PAC Modbus muet"
+        unique_id: pac_modbus_muet
+        device_class: problem
+        state: "{{ states('sensor.airzone_brut_systeme') in ['unknown','unavailable'] }}"
+        delay_on: "00:03:00"
+      - name: "PAC Ch. amis demande"
+        unique_id: pac_z1_demande
+        device_class: heat
+        availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. amis erreur zone"
+        unique_id: pac_z1_erreur
+        device_class: problem
+        availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[13] != 0 }}"
+      - name: "PAC Ch. Maé demande"
+        unique_id: pac_z2_demande
+        device_class: heat
+        availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. Maé erreur zone"
+        unique_id: pac_z2_erreur
+        device_class: problem
+        availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[13] != 0 }}"
+      - name: "PAC Ch. Lou demande"
+        unique_id: pac_z3_demande
+        device_class: heat
+        availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. Lou erreur zone"
+        unique_id: pac_z3_erreur
+        device_class: problem
+        availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[13] != 0 }}"
+      - name: "PAC Salon demande"
+        unique_id: pac_z4_demande
+        device_class: heat
+        availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Salon erreur zone"
+        unique_id: pac_z4_erreur
+        device_class: problem
+        availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[13] != 0 }}"
+      - name: "PAC Ch. parents demande"
+        unique_id: pac_z6_demande
+        device_class: heat
+        availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. parents erreur zone"
+        unique_id: pac_z6_erreur
+        device_class: problem
+        availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[13] != 0 }}"
+      - name: "PAC anomalie rendement"
+        unique_id: pac_anomalie_rendement
+        device_class: problem
+        icon: mdi:heat-pump-outline
+        # Sollicitée sans résultat : >=2 zones en demande, écart moyen >=0,5 K,
+        # progression < 0,1 K/h et puissance maison (moy. 15 min) < 2000 VA, pendant 45 min.
+        state: >
+          {{ states('sensor.pac_mode_systeme') in ['Chauffage','Chauffage air','Froid']
+             and states('sensor.pac_zones_en_demande') | int(0) >= 2
+             and states('sensor.pac_ecart_moyen_zones_en_demande') | float(0) >= 0.5
+             and states('sensor.pac_progression_moyenne_zones_en_demande') | float(1) < 0.1
+             and states('sensor.pac_puissance_maison_15_min') | float(9999) < 2000 }}
+        delay_on: "00:45:00"
+        delay_off: "00:15:00"
+        attributes:
+          zones_en_demande: "{{ states('sensor.pac_zones_en_demande') }}"
+          ecart_moyen: "{{ states('sensor.pac_ecart_moyen_zones_en_demande') }}"
+          progression: "{{ states('sensor.pac_progression_moyenne_zones_en_demande') }}"
+          puissance_15min: "{{ states('sensor.pac_puissance_maison_15_min') }}"
+
+sensor:
+  - platform: derivative
+    name: "PAC z1 vitesse température"
+    unique_id: pac_z1_vitesse_temperature
+    source: sensor.pac_ch_amis_temperature
+    round: 2
+    unit_time: h
+    time_window: "00:30:00"
+  - platform: derivative
+    name: "PAC z2 vitesse température"
+    unique_id: pac_z2_vitesse_temperature
+    source: sensor.pac_ch_mae_temperature
+    round: 2
+    unit_time: h
+    time_window: "00:30:00"
+  - platform: derivative
+    name: "PAC z3 vitesse température"
+    unique_id: pac_z3_vitesse_temperature
+    source: sensor.pac_ch_lou_temperature
+    round: 2
+    unit_time: h
+    time_window: "00:30:00"
+  - platform: derivative
+    name: "PAC z4 vitesse température"
+    unique_id: pac_z4_vitesse_temperature
+    source: sensor.pac_salon_temperature
+    round: 2
+    unit_time: h
+    time_window: "00:30:00"
+  - platform: derivative
+    name: "PAC z6 vitesse température"
+    unique_id: pac_z6_vitesse_temperature
+    source: sensor.pac_ch_parents_temperature
+    round: 2
+    unit_time: h
+    time_window: "00:30:00"
+  - platform: statistics
+    name: "PAC puissance maison 15 min"
+    unique_id: pac_puissance_maison_15min
+    entity_id: sensor.0x00158d000638db56_papp
+    state_characteristic: mean
+    max_age:
+      minutes: 15
+    sampling_size: 500
+  - platform: history_stats
+    name: "PAC anomalie aujourd'hui"
+    unique_id: pac_anomalie_aujourdhui
+    entity_id: binary_sensor.pac_anomalie_rendement
+    state: "on"
+    type: time
+    start: "{{ today_at() }}"
+    end: "{{ now() }}"
+  - platform: history_stats
+    name: "PAC anomalie 7 jours"
+    unique_id: pac_anomalie_7j
+    entity_id: binary_sensor.pac_anomalie_rendement
+    state: "on"
+    type: time
+    end: "{{ now() }}"
+    duration:
+      days: 7
+
+automation:
+  - id: pac_anomalie_notification
+    alias: "PAC — anomalie de rendement"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.pac_anomalie_rendement
+        from: "off"
+        to: "on"
+        id: debut
+      - trigger: state
+        entity_id: binary_sensor.pac_anomalie_rendement
+        from: "on"
+        to: "off"
+        id: fin
+      - trigger: state
+        entity_id: binary_sensor.pac_erreur_communication_passerelle
+        to: "on"
+        id: com
+    actions:
+      - variables:
+          resume: >
+            {{ states('sensor.pac_zones_en_demande') }} zones en demande,
+            écart moyen {{ states('sensor.pac_ecart_moyen_zones_en_demande') }} K,
+            progression {{ states('sensor.pac_progression_moyenne_zones_en_demande') }} K/h,
+            maison {{ states('sensor.pac_puissance_maison_15_min') | float(0) | round(0) }} VA,
+            ext {{ states('sensor.gallargues_le_montueux_temperature') }} °C,
+            vitesse unité {{ states('sensor.pac_vitesse_unite_airzone_mitsubishi') }},
+            R80 {{ state_attr('sensor.pac_code_erreur_unite','r80_hex') }},
+            R48 {{ state_attr('binary_sensor.pac_erreur_communication_passerelle','r48_hex') }}
+          titre: >
+            {{ {'debut':'PAC : anomalie de rendement','fin':'PAC : fin d’anomalie','com':'PAC : erreur communication passerelle'}[trigger.id] }}
+      - action: logbook.log
+        data:
+          name: "{{ titre }}"
+          message: "{{ resume }}"
+          entity_id: binary_sensor.pac_anomalie_rendement
+      - action: persistent_notification.create
+        data:
+          title: "{{ titre }}"
+          message: "{{ now().strftime('%d/%m %H:%M') }} — {{ resume }}"
+          notification_id: "pac_{{ trigger.id }}_{{ now().strftime('%Y%m%d%H%M') }}"
+      - action: notify.mobile_app_iphone_de_quentin
+        data:
+          title: "{{ titre }}"
+          message: "{{ resume }}"
+
