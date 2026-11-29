@@ -114,6 +114,265 @@ views:
                 name: Anomalie
 
   # ---------------------------------------------------------------------------
+  - title: Graphiques
+    path: graphiques
+    icon: mdi:chart-multiple
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Dernières 24 h (axes de temps alignés)
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Températures et consigne", show_states: true, colorize_states: true}
+            graph_span: 24h
+            now: {show: true, label: maintenant}
+            apex_config:
+              chart: {height: 320, zoom: {enabled: true}, toolbar: {show: true}}
+              legend: {show: true}
+              tooltip: {shared: true}
+            yaxis:
+              - id: temp
+                decimals: 1
+                apex_config: {title: {text: "Intérieur °C"}}
+              - id: ext
+                opposite: true
+                decimals: 0
+                apex_config: {title: {text: "Extérieur °C"}}
+            series:
+              - entity: sensor.pac_salon_temperature
+                name: Salon
+                color: "#e45756"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_ch_mae_temperature
+                name: Maé
+                color: "#4c78a8"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_ch_lou_temperature
+                name: Lou
+                color: "#54a24b"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_ch_parents_temperature
+                name: Parents
+                color: "#b279a2"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_ch_amis_temperature
+                name: Amis
+                color: "#f58518"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_salon_consigne
+                name: Consigne salon
+                color: "#e45756"
+                yaxis_id: temp
+                curve: stepline
+                stroke_dash: 4
+                group_by: {func: last, duration: 5min}
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Extérieur
+                color: "#9d9d9d"
+                yaxis_id: ext
+                stroke_dash: 2
+                group_by: {func: avg, duration: 5min}
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Puissance maison, demande et anomalie", show_states: true, colorize_states: true}
+            graph_span: 24h
+            now: {show: true}
+            apex_config:
+              chart: {height: 260, zoom: {enabled: true}, toolbar: {show: true}}
+              tooltip: {shared: true}
+            yaxis:
+              - id: va
+                min: 0
+                decimals: 0
+                apex_config: {title: {text: "VA"}}
+              - id: n
+                opposite: true
+                min: 0
+                max: 5
+                decimals: 0
+                apex_config: {title: {text: "zones / vitesse"}}
+            series:
+              - entity: sensor.pac_puissance_maison
+                name: Puissance maison
+                type: area
+                opacity: 0.3
+                color: "#f2cf5b"
+                yaxis_id: va
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_puissance_maison_15_min
+                name: Moyenne 15 min
+                color: "#c69400"
+                yaxis_id: va
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_zones_en_demande
+                name: Zones en demande
+                color: "#4c78a8"
+                curve: stepline
+                yaxis_id: n
+                group_by: {func: max, duration: 5min}
+              - entity: binary_sensor.pac_anomalie_rendement
+                name: Anomalie
+                color: "#d62728"
+                type: area
+                opacity: 0.25
+                curve: stepline
+                yaxis_id: n
+                transform: "return x === 'on' ? 5 : 0;"
+                group_by: {func: max, duration: 5min}
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Efficacité et vitesse transmise à l'unité", show_states: true, colorize_states: true}
+            graph_span: 24h
+            now: {show: true}
+            apex_config:
+              chart: {height: 220}
+              tooltip: {shared: true}
+            yaxis:
+              - id: k
+                decimals: 1
+                apex_config: {title: {text: "K ou K/h"}}
+              - id: v
+                opposite: true
+                min: 0
+                max: 7
+                decimals: 0
+                apex_config: {title: {text: "vitesse unité"}}
+            series:
+              - entity: sensor.pac_ecart_moyen_zones_en_demande
+                name: Écart moyen (K)
+                color: "#e45756"
+                yaxis_id: k
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_progression_moyenne_zones_en_demande
+                name: Progression (K/h)
+                color: "#54a24b"
+                yaxis_id: k
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_vitesse_unite_airzone_mitsubishi
+                name: Vitesse unité (R80)
+                color: "#7f7f7f"
+                curve: stepline
+                yaxis_id: v
+                group_by: {func: last, duration: 5min}
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: 7 jours
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Températures — 7 jours", show_states: true, colorize_states: true}
+            graph_span: 7d
+            now: {show: true, label: maintenant}
+            apex_config:
+              chart: {height: 320, zoom: {enabled: true}, toolbar: {show: true}}
+              legend: {show: true}
+              tooltip: {shared: true}
+            yaxis:
+              - id: temp
+                decimals: 1
+                apex_config: {title: {text: "Intérieur °C"}}
+              - id: ext
+                opposite: true
+                decimals: 0
+                apex_config: {title: {text: "Extérieur °C"}}
+            series:
+              - entity: sensor.pac_salon_temperature
+                name: Salon
+                color: "#e45756"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_ch_mae_temperature
+                name: Maé
+                color: "#4c78a8"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_ch_lou_temperature
+                name: Lou
+                color: "#54a24b"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_ch_parents_temperature
+                name: Parents
+                color: "#b279a2"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_ch_amis_temperature
+                name: Amis
+                color: "#f58518"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_salon_consigne
+                name: Consigne salon
+                color: "#e45756"
+                yaxis_id: temp
+                curve: stepline
+                stroke_dash: 4
+                group_by: {func: last, duration: 30min}
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Extérieur
+                color: "#9d9d9d"
+                yaxis_id: ext
+                stroke_dash: 2
+                group_by: {func: avg, duration: 30min}
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Puissance et demande — 7 jours", show_states: true, colorize_states: true}
+            graph_span: 7d
+            now: {show: true}
+            apex_config:
+              chart: {height: 260, zoom: {enabled: true}, toolbar: {show: true}}
+              tooltip: {shared: true}
+            yaxis:
+              - id: va
+                min: 0
+                decimals: 0
+                apex_config: {title: {text: "VA"}}
+              - id: n
+                opposite: true
+                min: 0
+                max: 5
+                decimals: 0
+                apex_config: {title: {text: "zones / vitesse"}}
+            series:
+              - entity: sensor.pac_puissance_maison
+                name: Puissance maison
+                type: area
+                opacity: 0.3
+                color: "#f2cf5b"
+                yaxis_id: va
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_puissance_maison_15_min
+                name: Moyenne 15 min
+                color: "#c69400"
+                yaxis_id: va
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_zones_en_demande
+                name: Zones en demande
+                color: "#4c78a8"
+                curve: stepline
+                yaxis_id: n
+                group_by: {func: max, duration: 30min}
+              - entity: binary_sensor.pac_anomalie_rendement
+                name: Anomalie
+                color: "#d62728"
+                type: area
+                opacity: 0.25
+                curve: stepline
+                yaxis_id: n
+                transform: "return x === 'on' ? 5 : 0;"
+                group_by: {func: max, duration: 30min}
+
+  # ---------------------------------------------------------------------------
   - title: Performance
     path: performance
     icon: mdi:chart-line
