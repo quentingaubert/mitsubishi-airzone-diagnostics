@@ -32,8 +32,8 @@ out = []
 w = out.append
 
 w(f"""# =============================================================================
-# PAC Mitsubishi PEAD-M71JA / SUZ-M71VA pilotée par Airzone — surveillance
-# Généré par scripts/gen_ha_package.py — NE PAS ÉDITER À LA MAIN
+# PAC Mitsubishi PEAD-M71JA / SUZ-M71VA pilotée par Airzone - surveillance
+# Généré par scripts/gen_ha_package.py - NE PAS ÉDITER À LA MAIN
 # Modbus TCP Airzone : LECTURE SEULE (FC03). Aucun service d'écriture n'est utilisé.
 # =============================================================================
 
@@ -324,7 +324,7 @@ w(f"""  - platform: statistics
 
 automation:
   - id: pac_anomalie_notification
-    alias: "PAC — anomalie de rendement"
+    alias: "PAC - anomalie de rendement"
     mode: queued
     triggers:
       - trigger: state
@@ -362,7 +362,7 @@ automation:
       - action: persistent_notification.create
         data:
           title: "{{{{ titre }}}}"
-          message: "{{{{ now().strftime('%d/%m %H:%M') }}}} — {{{{ resume }}}}"
+          message: "{{{{ now().strftime('%d/%m %H:%M') }}}} - {{{{ resume }}}}"
           notification_id: "pac_{{{{ trigger.id }}}}_{{{{ now().strftime('%Y%m%d%H%M') }}}}"
       - action: {NOTIFY}
         data:

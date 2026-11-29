@@ -26,7 +26,7 @@ def recv_exact(s, n):
 
 
 def read_holding(s, tid, address, count):
-    """Modbus FC03 (Read Holding Registers) — lecture seule."""
+    """Modbus FC03 (Read Holding Registers) - lecture seule."""
     req = struct.pack(">HHHBBHH", tid, 0, 6, UNIT, 3, address, count)
     s.sendall(req)
     hdr = recv_exact(s, 7)

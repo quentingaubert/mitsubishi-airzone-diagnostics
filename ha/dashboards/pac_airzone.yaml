@@ -1,4 +1,4 @@
-# Tableau de bord PAC Mitsubishi / Airzone — géré dans le repo mitsubishi-airzone-diagnostics
+# Tableau de bord PAC Mitsubishi / Airzone - géré dans le repo mitsubishi-airzone-diagnostics
 title: PAC Airzone
 views:
   # ---------------------------------------------------------------------------
@@ -270,7 +270,7 @@ views:
             heading: 7 jours
           - type: custom:apexcharts-card
             grid_options: {columns: full}
-            header: {show: true, title: "Températures — 7 jours", show_states: true, colorize_states: true}
+            header: {show: true, title: "Températures - 7 jours", show_states: true, colorize_states: true}
             graph_span: 7d
             now: {show: true, label: maintenant}
             apex_config:
@@ -326,7 +326,7 @@ views:
                 group_by: {func: avg, duration: 30min}
           - type: custom:apexcharts-card
             grid_options: {columns: full}
-            header: {show: true, title: "Puissance et demande — 7 jours", show_states: true, colorize_states: true}
+            header: {show: true, title: "Puissance et demande - 7 jours", show_states: true, colorize_states: true}
             graph_span: 7d
             now: {show: true}
             apex_config:
@@ -449,7 +449,7 @@ views:
             entities:
               - entity: sensor.pac_zones_en_demande
           - type: statistics-graph
-            title: Puissance maison — moyenne horaire (7 jours)
+            title: Puissance maison - moyenne horaire (7 jours)
             period: hour
             days_to_show: 7
             stat_types: [mean, max]
@@ -604,7 +604,7 @@ views:
           - type: heading
             heading: Long terme (statistiques horaires, conservées indéfiniment)
           - type: statistics-graph
-            title: Températures des zones — moyenne horaire (30 jours)
+            title: Températures des zones - moyenne horaire (30 jours)
             period: hour
             days_to_show: 30
             stat_types: [mean]
@@ -624,7 +624,7 @@ views:
               - entity: sensor.gallargues_le_montueux_temperature
                 name: Extérieur
           - type: statistics-graph
-            title: Zones en demande et écart moyen — moyenne journalière (90 jours)
+            title: Zones en demande et écart moyen - moyenne journalière (90 jours)
             period: day
             days_to_show: 90
             stat_types: [mean]
@@ -636,7 +636,7 @@ views:
               - entity: sensor.pac_ecart_moyen_zones_en_demande
                 name: Écart moyen (K)
           - type: statistics-graph
-            title: Puissance maison — moyenne journalière (90 jours)
+            title: Puissance maison - moyenne journalière (90 jours)
             period: day
             days_to_show: 90
             stat_types: [mean, max]
@@ -646,7 +646,7 @@ views:
               - entity: sensor.pac_puissance_maison
                 name: Puissance maison
           - type: history-graph
-            title: Températures — 7 jours (détail)
+            title: Températures - 7 jours (détail)
             hours_to_show: 168
             grid_options: {columns: full}
             entities:
