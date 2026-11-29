@@ -393,8 +393,11 @@ views:
             content: >-
               **Détecteur d'anomalie** : actif si au moins 2 zones sont en demande,
               écart moyen ≥ 0,5 K, progression < 0,1 K/h et puissance maison
-              (moyenne 15 min) < 2000 VA, pendant 45 min d'affilée.
+              (moyenne 15 min) < 2000 VA, aucune consigne modifiée depuis 2 h,
+              pendant 45 min d'affilée. Fin après 60 min sans ces conditions.
               Notification iPhone + journal à l'entrée et à la sortie.
+              Rejoué sur l'épisode du 27-29/11 : alerte samedi 4h43 (≈7 h après le début),
+              aucune fausse alerte sur les jours normaux.
       - type: grid
         cards:
           - type: heading

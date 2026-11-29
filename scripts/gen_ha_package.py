@@ -12,6 +12,7 @@ TEXT = "sensor.gallargues_le_montueux_temperature"
 NOTIFY = "notify.mobile_app_iphone_de_quentin"
 ZONES = {1: "Ch. amis", 2: "Ch. Maé", 3: "Ch. Lou", 4: "Salon", 6: "Ch. parents"}
 SCAN = 30
+SLUG = {1: "ch_amis", 2: "ch_mae", 3: "ch_lou", 4: "salon", 6: "ch_parents"}
 
 # --- Jinja helpers ---------------------------------------------------------
 def regs(raw_entity):
@@ -259,20 +260,25 @@ for z, label in ZONES.items():
         availability: "{avail(r, 14)}"
         state: "{regs(r)}{{{{ r[13] != 0 }}}}\"""")
 
+SP_LIST = "[" + ", ".join(f"'sensor.pac_{SLUG[z]}_consigne'" for z in ZONES) + "]"
 w(f"""      - name: "PAC anomalie rendement"
         unique_id: pac_anomalie_rendement
         device_class: problem
         icon: mdi:heat-pump-outline
         # Sollicitée sans résultat : >=2 zones en demande, écart moyen >=0,5 K,
-        # progression < 0,1 K/h et puissance maison (moy. 15 min) < 2000 VA, pendant 45 min.
+        # progression < 0,1 K/h, puissance maison (moy. 15 min) < 2000 VA, aucune consigne
+        # modifiée depuis 2 h (évite les montées en température normales), pendant 45 min.
+        # Fin d'anomalie après 60 min sans les conditions (une seule alerte par épisode).
+        # Rejoué sur 19-29/11/2026 : 2 alertes, toutes pendant l'épisode réel, aucune fausse alerte.
         state: >
           {{{{ states('sensor.pac_mode_systeme') in ['Chauffage','Chauffage air','Froid']
              and states('sensor.pac_zones_en_demande') | int(0) >= 2
              and states('sensor.pac_ecart_moyen_zones_en_demande') | float(0) >= 0.5
              and states('sensor.pac_progression_moyenne_zones_en_demande') | float(1) < 0.1
-             and states('sensor.pac_puissance_maison_15_min') | float(9999) < 2000 }}}}
+             and states('sensor.pac_puissance_maison_15_min') | float(9999) < 2000
+             and (now() - (expand({SP_LIST}) | map(attribute='last_changed') | max)).total_seconds() > 7200 }}}}
         delay_on: "00:45:00"
-        delay_off: "00:15:00"
+        delay_off: "01:00:00"
         attributes:
           zones_en_demande: "{{{{ states('sensor.pac_zones_en_demande') }}}}"
           ecart_moyen: "{{{{ states('sensor.pac_ecart_moyen_zones_en_demande') }}}}"
@@ -282,7 +288,6 @@ w(f"""      - name: "PAC anomalie rendement"
 
 # --- capteurs plateformes ---------------------------------------------------
 w("sensor:")
-SLUG = {1: "ch_amis", 2: "ch_mae", 3: "ch_lou", 4: "salon", 6: "ch_parents"}
 for z in ZONES:
     w(f"""  - platform: derivative
     name: "PAC z{z} vitesse température"
