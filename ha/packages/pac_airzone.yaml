@@ -131,6 +131,13 @@ template:
         unique_id: pac_sys_r19
         availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
         state: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ r[19] }}"
+      - name: "PAC niveau de demande Airzone"
+        unique_id: pac_niveau_demande
+        icon: mdi:gauge
+        state_class: measurement
+        # R20 octet bas (non documenté) : niveau de demande transmis à l'unité, 0 à 9
+        availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
+        state: "{% set r = states('sensor.airzone_brut_systeme').split(',') | map('int', -1) | list %}{{ r[20] % 256 }}"
       - name: "PAC registre système R20"
         unique_id: pac_sys_r20
         availability: "{{ states('sensor.airzone_brut_systeme') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_systeme').split(',') | count == 25 }}"
@@ -530,6 +537,22 @@ template:
         device_class: problem
         availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
         state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[13] != 0 }}"
+      - name: "PAC bridage"
+        unique_id: pac_bridage
+        device_class: problem
+        icon: mdi:speedometer-slow
+        # L'Airzone demande (presque) le maximum (niveau R20 >= 7) mais la maison consomme
+        # moins de 2000 VA en moyenne sur 15 min, pendant 30 min : la PAC se limite elle-même.
+        # Indépendant des changements de consigne et de l'aération. Vu le 30/11/2026 6h39-7h29.
+        state: >
+          {{ states('sensor.pac_mode_systeme') in ['Chauffage','Chauffage air','Froid']
+             and states('sensor.pac_niveau_de_demande_airzone') | int(0) >= 7
+             and states('sensor.pac_puissance_maison_15_min') | float(9999) < 2000 }}
+        delay_on: "00:30:00"
+        delay_off: "00:30:00"
+        attributes:
+          niveau_demande: "{{ states('sensor.pac_niveau_de_demande_airzone') }}"
+          puissance_15min: "{{ states('sensor.pac_puissance_maison_15_min') }}"
       - name: "PAC anomalie rendement"
         unique_id: pac_anomalie_rendement
         device_class: problem
@@ -632,12 +655,23 @@ automation:
         to: "off"
         id: fin
       - trigger: state
+        entity_id: binary_sensor.pac_bridage
+        from: "off"
+        to: "on"
+        id: bridage
+      - trigger: state
+        entity_id: binary_sensor.pac_bridage
+        from: "on"
+        to: "off"
+        id: fin_bridage
+      - trigger: state
         entity_id: binary_sensor.pac_erreur_communication_passerelle
         to: "on"
         id: com
     actions:
       - variables:
           resume: >
+            niveau de demande {{ states('sensor.pac_niveau_de_demande_airzone') }}/9,
             {{ states('sensor.pac_zones_en_demande') }} zones en demande,
             écart moyen {{ states('sensor.pac_ecart_moyen_zones_en_demande') }} K,
             progression {{ states('sensor.pac_progression_moyenne_zones_en_demande') }} K/h,
@@ -647,7 +681,7 @@ automation:
             R80 {{ state_attr('sensor.pac_code_erreur_unite','r80_hex') }},
             R48 {{ state_attr('binary_sensor.pac_erreur_communication_passerelle','r48_hex') }}
           titre: >
-            {{ {'debut':'PAC : anomalie de rendement','fin':'PAC : fin d’anomalie','com':'PAC : erreur communication passerelle'}[trigger.id] }}
+            {{ {'debut':'PAC : anomalie de rendement','fin':'PAC : fin d’anomalie','com':'PAC : erreur communication passerelle','bridage':'PAC : bridage (demande max, faible puissance)','fin_bridage':'PAC : fin de bridage'}[trigger.id] }}
       - action: logbook.log
         data:
           name: "{{ titre }}"

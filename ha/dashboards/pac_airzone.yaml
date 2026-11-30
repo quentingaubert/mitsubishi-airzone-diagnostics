@@ -25,6 +25,12 @@ views:
             entity: sensor.pac_zones_servies
             name: Zones servies (registre ouvert)
           - type: tile
+            entity: binary_sensor.pac_bridage
+            name: Bridage (demande max, faible puissance)
+          - type: tile
+            entity: sensor.pac_niveau_de_demande_airzone
+            name: Niveau de demande Airzone (0-9)
+          - type: tile
             entity: sensor.pac_puissance_maison_15_min
             name: Puissance maison (moy. 15 min)
           - type: tile
@@ -305,6 +311,13 @@ views:
                 curve: stepline
                 yaxis_id: n
                 group_by: {func: max, duration: 5min}
+              - entity: sensor.pac_niveau_de_demande_airzone
+                stroke_width: 1.5
+                name: Niveau de demande (0-9)
+                color: "#b279a2"
+                curve: stepline
+                yaxis_id: n
+                group_by: {func: max, duration: 5min}
               - entity: binary_sensor.pac_anomalie_rendement
                 stroke_width: 1.5
                 name: Anomalie
@@ -532,6 +545,13 @@ views:
                 stroke_width: 1.5
                 name: Zones servies
                 color: "#72b7b2"
+                curve: stepline
+                yaxis_id: n
+                group_by: {func: max, duration: 30min}
+              - entity: sensor.pac_niveau_de_demande_airzone
+                stroke_width: 1.5
+                name: Niveau de demande (0-9)
+                color: "#b279a2"
                 curve: stepline
                 yaxis_id: n
                 group_by: {func: max, duration: 30min}
