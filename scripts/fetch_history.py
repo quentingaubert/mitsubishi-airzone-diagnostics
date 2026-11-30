@@ -12,7 +12,25 @@ for line in (ROOT / ".env").read_text().splitlines():
     if "=" in line and not line.lstrip().startswith("#"):
         k, v = line.split("=", 1)
         os.environ.setdefault(k.strip(), v.strip())
-URL, TOKEN = os.environ["HA_URL"], os.environ["HA_TOKEN"]
+TOKEN = os.environ["HA_TOKEN"]
+
+
+def pick_url():
+    """Adresse locale si joignable, sinon adresse externe HTTPS (HA_URL_EXT, ex. Nabu Casa)."""
+    for key in ("HA_URL", "HA_URL_EXT"):
+        url = os.environ.get(key, "").strip().rstrip("/")
+        if not url or (key == "HA_URL_EXT" and not url.startswith("https://")):
+            continue
+        try:
+            req = urllib.request.Request(url + "/api/", headers={"Authorization": "Bearer " + TOKEN})
+            urllib.request.urlopen(req, timeout=4)
+            return url
+        except Exception:
+            continue
+    raise SystemExit("Home Assistant injoignable (ni HA_URL ni HA_URL_EXT en HTTPS)")
+
+
+URL = pick_url()
 
 ENTITIES = [
     # zones Airzone (bureau = zone 3 « Ch. Lou » côté API)
