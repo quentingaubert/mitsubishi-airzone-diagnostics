@@ -22,6 +22,9 @@ views:
             entity: sensor.pac_zones_en_demande
             name: Zones en demande
           - type: tile
+            entity: sensor.pac_zones_servies
+            name: Zones servies (registre ouvert)
+          - type: tile
             entity: sensor.pac_puissance_maison_15_min
             name: Puissance maison (moy. 15 min)
           - type: tile
@@ -96,20 +99,30 @@ views:
               - entity: sensor.pac_puissance_maison_15_min
                 name: Moyenne 15 min
           - type: history-graph
-            title: Demande par zone
+            title: Demande (pièce sous consigne) et registre ouvert, par zone
             hours_to_show: 24
             grid_options: {columns: full}
             entities:
               - entity: binary_sensor.pac_salon_demande
-                name: Salon
+                name: Salon demande
+              - entity: binary_sensor.pac_salon_registre_ouvert
+                name: Salon registre
               - entity: binary_sensor.pac_ch_mae_demande
-                name: Maé
+                name: Maé demande
+              - entity: binary_sensor.pac_ch_mae_registre_ouvert
+                name: Maé registre
               - entity: binary_sensor.pac_ch_lou_demande
-                name: Lou
+                name: Lou demande
+              - entity: binary_sensor.pac_ch_lou_registre_ouvert
+                name: Lou registre
               - entity: binary_sensor.pac_ch_parents_demande
-                name: Parents
+                name: Parents demande
+              - entity: binary_sensor.pac_ch_parents_registre_ouvert
+                name: Parents registre
               - entity: binary_sensor.pac_ch_amis_demande
-                name: Amis
+                name: Amis demande
+              - entity: binary_sensor.pac_ch_amis_registre_ouvert
+                name: Amis registre
               - entity: binary_sensor.pac_anomalie_rendement
                 name: Anomalie
 
@@ -267,6 +280,12 @@ views:
               - entity: sensor.pac_zones_en_demande
                 name: Zones en demande
                 color: "#4c78a8"
+                curve: stepline
+                yaxis_id: n
+                group_by: {func: max, duration: 5min}
+              - entity: sensor.pac_zones_servies
+                name: Zones servies
+                color: "#72b7b2"
                 curve: stepline
                 yaxis_id: n
                 group_by: {func: max, duration: 5min}
@@ -470,6 +489,12 @@ views:
               - entity: sensor.pac_zones_en_demande
                 name: Zones en demande
                 color: "#4c78a8"
+                curve: stepline
+                yaxis_id: n
+                group_by: {func: max, duration: 30min}
+              - entity: sensor.pac_zones_servies
+                name: Zones servies
+                color: "#72b7b2"
                 curve: stepline
                 yaxis_id: n
                 group_by: {func: max, duration: 30min}

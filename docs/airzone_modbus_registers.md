@@ -34,7 +34,7 @@ et le statut de vérification. Lecture seule uniquement.
 | 3 | Consigne ×10 | ✅ |
 | 4 | Réglages : **b0 thermostat maître**, b1-2 zone air chauffage, b5-6 angle chauffage, b7-8 angle froid, b11 thermostat connecté | ✅ salon 0x8807 (b0=1), autres 0x8806 |
 | 8 | Température sonde (thermostat si pas de sonde déportée) ×10 | ✅ |
-| 9 | État : **b7 demande air**, b5 demande radiant | ✅ b7 ; b0 suit b7 ; b3 = thermostat radio (observé) |
+| 9 | État : **b7 demande air** (pièce sous consigne, dès 0,1 K), b5 demande radiant. Non doc. : **b11 / b12 / b13 exclusifs = ordre du registre** (b11 ouvert, b12 ouvert après changement de consigne ?, b13 repos) | ✅ b7 ; b3 = thermostat radio ; b11 s'active à 0,3-0,4 K d'écart (hystérésis), reste actif tant que la PAC tourne, toutes les zones repassent en b13 ensemble quand la dernière est satisfaite (corrélation 29-30/11, hypothèse forte) ; b12 vu 2 fois, rôle incertain |
 | 10 | Température thermostat local ×10 | ✅ |
 | 12 | Non doc. Firmware thermostat (0x0331 = 3.31) | ✅ par recoupement API |
 | 13 | Erreurs zone : b2 actionneur absent, b3 actionneur bloqué, b4 sonde absente, b7 perte com. sonde, b8 pile faible… | ✅ 0 |

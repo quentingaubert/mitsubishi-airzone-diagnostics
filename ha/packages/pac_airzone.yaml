@@ -186,6 +186,8 @@ template:
           r7: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[7] }}"
           temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
           erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          # bits 11-13 non documentés, interprétés par corrélation (30/11) : ordre d'ouverture du registre
+          etat_registre: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ 'ouvert' if (r[9] // 2048) % 2 else 'ouvert (bit 12)' if (r[9] // 4096) % 2 else 'repos' if (r[9] // 8192) % 2 else 'inconnu' }}"
           firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
       - name: "PAC Ch. Maé température"
         unique_id: pac_z2_temperature
@@ -224,6 +226,8 @@ template:
           r7: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[7] }}"
           temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
           erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          # bits 11-13 non documentés, interprétés par corrélation (30/11) : ordre d'ouverture du registre
+          etat_registre: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ 'ouvert' if (r[9] // 2048) % 2 else 'ouvert (bit 12)' if (r[9] // 4096) % 2 else 'repos' if (r[9] // 8192) % 2 else 'inconnu' }}"
           firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
       - name: "PAC Ch. Lou température"
         unique_id: pac_z3_temperature
@@ -262,6 +266,8 @@ template:
           r7: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[7] }}"
           temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
           erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          # bits 11-13 non documentés, interprétés par corrélation (30/11) : ordre d'ouverture du registre
+          etat_registre: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ 'ouvert' if (r[9] // 2048) % 2 else 'ouvert (bit 12)' if (r[9] // 4096) % 2 else 'repos' if (r[9] // 8192) % 2 else 'inconnu' }}"
           firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
       - name: "PAC Salon température"
         unique_id: pac_z4_temperature
@@ -300,6 +306,8 @@ template:
           r7: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[7] }}"
           temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
           erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          # bits 11-13 non documentés, interprétés par corrélation (30/11) : ordre d'ouverture du registre
+          etat_registre: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ 'ouvert' if (r[9] // 2048) % 2 else 'ouvert (bit 12)' if (r[9] // 4096) % 2 else 'repos' if (r[9] // 8192) % 2 else 'inconnu' }}"
           firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
       - name: "PAC Ch. parents température"
         unique_id: pac_z6_temperature
@@ -338,6 +346,8 @@ template:
           r7: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[7] }}"
           temp_thermostat: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[10] / 10 }}"
           erreurs_r13: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ r[13] }}"
+          # bits 11-13 non documentés, interprétés par corrélation (30/11) : ordre d'ouverture du registre
+          etat_registre: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ 'ouvert' if (r[9] // 2048) % 2 else 'ouvert (bit 12)' if (r[9] // 4096) % 2 else 'repos' if (r[9] // 8192) % 2 else 'inconnu' }}"
           firmware_thermostat: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}"
       - name: "PAC puissance maison"
         unique_id: pac_puissance_maison
@@ -376,6 +386,12 @@ template:
         state_class: measurement
         state: >
           {{ ['binary_sensor.pac_ch_amis_demande', 'binary_sensor.pac_ch_mae_demande', 'binary_sensor.pac_ch_lou_demande', 'binary_sensor.pac_salon_demande', 'binary_sensor.pac_ch_parents_demande'] | select('is_state','on') | list | count }}
+      - name: "PAC zones servies"
+        unique_id: pac_zones_servies
+        icon: mdi:valve-open
+        state_class: measurement
+        state: >
+          {{ ['binary_sensor.pac_ch_amis_registre_ouvert', 'binary_sensor.pac_ch_mae_registre_ouvert', 'binary_sensor.pac_ch_lou_registre_ouvert', 'binary_sensor.pac_salon_registre_ouvert', 'binary_sensor.pac_ch_parents_registre_ouvert'] | select('is_state','on') | list | count }}
       - name: "PAC écart moyen zones en demande"
         unique_id: pac_ecart_moyen_demande
         unit_of_measurement: "K"
@@ -434,6 +450,13 @@ template:
         device_class: heat
         availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
         state: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. amis registre ouvert"
+        unique_id: pac_z1_registre_ouvert
+        device_class: opening
+        icon: mdi:valve
+        # R9 bit 11 ou 12 (non documentés) : ordre d'ouverture, pas la position mesurée
+        availability: "{{ states('sensor.airzone_brut_zone_1') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_1').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_1').split(',') | map('int', -1) | list %}{{ (r[9] // 2048) % 4 != 0 }}"
       - name: "PAC Ch. amis erreur zone"
         unique_id: pac_z1_erreur
         device_class: problem
@@ -444,6 +467,13 @@ template:
         device_class: heat
         availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
         state: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. Maé registre ouvert"
+        unique_id: pac_z2_registre_ouvert
+        device_class: opening
+        icon: mdi:valve
+        # R9 bit 11 ou 12 (non documentés) : ordre d'ouverture, pas la position mesurée
+        availability: "{{ states('sensor.airzone_brut_zone_2') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_2').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_2').split(',') | map('int', -1) | list %}{{ (r[9] // 2048) % 4 != 0 }}"
       - name: "PAC Ch. Maé erreur zone"
         unique_id: pac_z2_erreur
         device_class: problem
@@ -454,6 +484,13 @@ template:
         device_class: heat
         availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
         state: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. Lou registre ouvert"
+        unique_id: pac_z3_registre_ouvert
+        device_class: opening
+        icon: mdi:valve
+        # R9 bit 11 ou 12 (non documentés) : ordre d'ouverture, pas la position mesurée
+        availability: "{{ states('sensor.airzone_brut_zone_3') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_3').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_3').split(',') | map('int', -1) | list %}{{ (r[9] // 2048) % 4 != 0 }}"
       - name: "PAC Ch. Lou erreur zone"
         unique_id: pac_z3_erreur
         device_class: problem
@@ -464,6 +501,13 @@ template:
         device_class: heat
         availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
         state: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Salon registre ouvert"
+        unique_id: pac_z4_registre_ouvert
+        device_class: opening
+        icon: mdi:valve
+        # R9 bit 11 ou 12 (non documentés) : ordre d'ouverture, pas la position mesurée
+        availability: "{{ states('sensor.airzone_brut_zone_4') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_4').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_4').split(',') | map('int', -1) | list %}{{ (r[9] // 2048) % 4 != 0 }}"
       - name: "PAC Salon erreur zone"
         unique_id: pac_z4_erreur
         device_class: problem
@@ -474,6 +518,13 @@ template:
         device_class: heat
         availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
         state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ (r[9] // 128) % 2 == 1 }}"
+      - name: "PAC Ch. parents registre ouvert"
+        unique_id: pac_z6_registre_ouvert
+        device_class: opening
+        icon: mdi:valve
+        # R9 bit 11 ou 12 (non documentés) : ordre d'ouverture, pas la position mesurée
+        availability: "{{ states('sensor.airzone_brut_zone_6') not in ['unknown','unavailable',''] and states('sensor.airzone_brut_zone_6').split(',') | count == 14 }}"
+        state: "{% set r = states('sensor.airzone_brut_zone_6').split(',') | map('int', -1) | list %}{{ (r[9] // 2048) % 4 != 0 }}"
       - name: "PAC Ch. parents erreur zone"
         unique_id: pac_z6_erreur
         device_class: problem

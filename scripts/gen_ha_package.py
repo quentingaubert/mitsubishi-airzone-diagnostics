@@ -188,6 +188,8 @@ for z, label in ZONES.items():
           r7: "{regs(r)}{{{{ r[7] }}}}"
           temp_thermostat: "{regs(r)}{{{{ r[10] / 10 }}}}"
           erreurs_r13: "{regs(r)}{{{{ r[13] }}}}"
+          # bits 11-13 non documentés, interprétés par corrélation (30/11) : ordre d'ouverture du registre
+          etat_registre: "{regs(r)}{{{{ 'ouvert' if (r[9] // 2048) % 2 else 'ouvert (bit 12)' if (r[9] // 4096) % 2 else 'repos' if (r[9] // 8192) % 2 else 'inconnu' }}}}"
           firmware_thermostat: "{regs(r)}{{{{ '%x.%02x' % (r[12] // 256, r[12] % 256) }}}}\"""")
 
 # agrégats
@@ -229,6 +231,12 @@ w(f"""      - name: "PAC puissance maison"
         state_class: measurement
         state: >
           {{{{ [{", ".join(f"'binary_sensor.pac_z{z}_demande'" for z in zone_ids)}] | select('is_state','on') | list | count }}}}
+      - name: "PAC zones servies"
+        unique_id: pac_zones_servies
+        icon: mdi:valve-open
+        state_class: measurement
+        state: >
+          {{{{ [{", ".join(f"'binary_sensor.pac_z{z}_registre_ouvert'" for z in zone_ids)}] | select('is_state','on') | list | count }}}}
       - name: "PAC écart moyen zones en demande"
         unique_id: pac_ecart_moyen_demande
         unit_of_measurement: "K"
@@ -287,6 +295,13 @@ for z, label in ZONES.items():
         device_class: heat
         availability: "{avail(r, 14)}"
         state: "{regs(r)}{{{{ (r[9] // 128) % 2 == 1 }}}}"
+      - name: "PAC {label} registre ouvert"
+        unique_id: pac_z{z}_registre_ouvert
+        device_class: opening
+        icon: mdi:valve
+        # R9 bit 11 ou 12 (non documentés) : ordre d'ouverture, pas la position mesurée
+        availability: "{avail(r, 14)}"
+        state: "{regs(r)}{{{{ (r[9] // 2048) % 4 != 0 }}}}"
       - name: "PAC {label} erreur zone"
         unique_id: pac_z{z}_erreur
         device_class: problem
@@ -407,6 +422,7 @@ text = "\n".join(out)
 # entités dérivées des noms de zones : utiliser les slugs HA réels
 for z in ZONES:
     text = text.replace(f"binary_sensor.pac_z{z}_demande", f"binary_sensor.pac_{SLUG[z]}_demande")
+    text = text.replace(f"binary_sensor.pac_z{z}_registre_ouvert", f"binary_sensor.pac_{SLUG[z]}_registre_ouvert")
 text = text.replace("'sensor.pac_z' ~ z ~ '_ecart_consigne'", "'sensor.pac_' ~ slug[z] ~ '_ecart_consigne'")
 text = text.replace("'binary_sensor.pac_z' ~ z ~ '_demande'", "'binary_sensor.pac_' ~ slug[z] ~ '_demande'")
 text = text.replace("{% for z in " + str(list(ZONES)) + " %}",
