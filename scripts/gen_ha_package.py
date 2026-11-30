@@ -210,6 +210,19 @@ w(f"""      - name: "PAC puissance maison"
           {{% set t = states('{TERR_T}') | float %}}
           {{% set g = (states('{TERR_HR}') | float / 100) | log + 17.62 * t / (243.12 + t) %}}
           {{{{ (243.12 * g / (17.62 - g)) | round(1) }}}}
+      - name: "PAC humidité extérieure corrigée"
+        unique_id: pac_humidite_exterieure_corrigee
+        unit_of_measurement: "%"
+        device_class: humidity
+        state_class: measurement
+        icon: mdi:water-percent
+        # HR ramenée à la température Météo-France : le point de rosée de la sonde terrasse est juste
+        # même au soleil (la vapeur ne change pas), seule son HR est faussée par l'échauffement.
+        availability: "{{{{ states('sensor.pac_point_de_rosee_terrasse') | is_number and states('{TEXT}') | is_number }}}}"
+        state: >
+          {{% set td = states('sensor.pac_point_de_rosee_terrasse') | float %}}
+          {{% set t = states('{TEXT}') | float %}}
+          {{{{ [100, 100 * e ** (17.62 * td / (243.12 + td) - 17.62 * t / (243.12 + t))] | min | round(0) }}}}
       - name: "PAC zones en demande"
         unique_id: pac_zones_en_demande
         icon: mdi:home-thermometer
@@ -258,10 +271,10 @@ w(f"""      - name: "PAC puissance maison"
       - name: "PAC conditions de givrage"
         unique_id: pac_conditions_givrage
         icon: mdi:snowflake-alert
-        # Zone de givrage maximal de la batterie extérieure : 0 à 7 °C (Météo-France) et HR terrasse >= 75 %
-        availability: "{{{{ states('{TEXT}') | is_number and states('{TERR_HR}') | is_number }}}}"
+        # Zone de givrage maximal de la batterie extérieure : 0 à 7 °C (Météo-France) et HR corrigée >= 75 %
+        availability: "{{{{ states('{TEXT}') | is_number and states('sensor.pac_humidite_exterieure_corrigee') | is_number }}}}"
         state: >
-          {{{{ 0 <= states('{TEXT}') | float <= 7 and states('{TERR_HR}') | float >= 75 }}}}
+          {{{{ 0 <= states('{TEXT}') | float <= 7 and states('sensor.pac_humidite_exterieure_corrigee') | float >= 75 }}}}
       - name: "PAC Modbus muet"
         unique_id: pac_modbus_muet
         device_class: problem

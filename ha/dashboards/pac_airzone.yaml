@@ -216,8 +216,8 @@ views:
                 stroke_dash: 4
                 yaxis_id: t
                 group_by: {func: avg, duration: 5min}
-              - entity: sensor.temperature_terrasse_humidity
-                name: Humidité terrasse
+              - entity: sensor.pac_humidite_exterieure_corrigee
+                name: Humidité extérieure
                 color: "#9ecae9"
                 type: area
                 opacity: 0.2
@@ -419,8 +419,8 @@ views:
                 stroke_dash: 4
                 yaxis_id: t
                 group_by: {func: avg, duration: 30min}
-              - entity: sensor.temperature_terrasse_humidity
-                name: Humidité terrasse
+              - entity: sensor.pac_humidite_exterieure_corrigee
+                name: Humidité extérieure
                 color: "#9ecae9"
                 type: area
                 opacity: 0.2
