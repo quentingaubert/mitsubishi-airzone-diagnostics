@@ -346,6 +346,17 @@ template:
         state_class: measurement
         availability: "{{ states('sensor.0x00158d000638db56_papp') | is_number }}"
         state: "{{ states('sensor.0x00158d000638db56_papp') | float }}"
+      - name: "PAC point de rosée terrasse"
+        unique_id: pac_point_rosee_terrasse
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        icon: mdi:water-thermometer
+        availability: "{{ states('sensor.temperature_terrasse_temperature') | is_number and states('sensor.temperature_terrasse_humidity') | is_number and states('sensor.temperature_terrasse_humidity') | float > 0 }}"
+        state: >
+          {% set t = states('sensor.temperature_terrasse_temperature') | float %}
+          {% set g = (states('sensor.temperature_terrasse_humidity') | float / 100) | log + 17.62 * t / (243.12 + t) %}
+          {{ (243.12 * g / (17.62 - g)) | round(1) }}
       - name: "PAC zones en demande"
         unique_id: pac_zones_en_demande
         icon: mdi:home-thermometer
@@ -393,6 +404,13 @@ template:
         unique_id: pac_horloge_decalee
         device_class: problem
         state: "{{ state_attr('sensor.pac_horloge_centrale','decalage_min') | int(0) | abs > 5 }}"
+      - name: "PAC conditions de givrage"
+        unique_id: pac_conditions_givrage
+        icon: mdi:snowflake-alert
+        # Zone de givrage maximal de la batterie extérieure : 0 à 7 °C (Météo-France) et HR terrasse >= 75 %
+        availability: "{{ states('sensor.gallargues_le_montueux_temperature') | is_number and states('sensor.temperature_terrasse_humidity') | is_number }}"
+        state: >
+          {{ 0 <= states('sensor.gallargues_le_montueux_temperature') | float <= 7 and states('sensor.temperature_terrasse_humidity') | float >= 75 }}
       - name: "PAC Modbus muet"
         unique_id: pac_modbus_muet
         device_class: problem

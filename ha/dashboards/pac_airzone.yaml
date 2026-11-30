@@ -183,6 +183,57 @@ views:
                 group_by: {func: avg, duration: 5min}
           - type: custom:apexcharts-card
             grid_options: {columns: full}
+            header: {show: true, title: "Extérieur : température, humidité, point de rosée", show_states: true, colorize_states: true}
+            graph_span: 24h
+            now: {show: true}
+            apex_config:
+              chart: {height: 240, zoom: {enabled: true}, toolbar: {show: true}}
+              tooltip: {shared: true}
+            yaxis:
+              - id: t
+                decimals: 1
+                apex_config: {title: {text: "°C"}}
+              - id: hr
+                opposite: true
+                min: 0
+                max: 100
+                decimals: 0
+                apex_config: {title: {text: "HR %"}}
+            series:
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Météo-France
+                color: "#4c78a8"
+                yaxis_id: t
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.temperature_terrasse_temperature
+                name: Terrasse (soleil le jour)
+                color: "#f58518"
+                yaxis_id: t
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.pac_point_de_rosee_terrasse
+                name: Point de rosée
+                color: "#54a24b"
+                stroke_dash: 4
+                yaxis_id: t
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.temperature_terrasse_humidity
+                name: Humidité terrasse
+                color: "#9ecae9"
+                type: area
+                opacity: 0.2
+                yaxis_id: hr
+                group_by: {func: avg, duration: 5min}
+              - entity: binary_sensor.pac_conditions_de_givrage
+                name: Zone de givrage
+                color: "#7fb3d5"
+                type: area
+                opacity: 0.25
+                curve: stepline
+                yaxis_id: hr
+                transform: "return x === 'on' ? 100 : 0;"
+                group_by: {func: max, duration: 5min}
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
             header: {show: true, title: "Puissance maison, demande et anomalie", show_states: true, colorize_states: true}
             graph_span: 24h
             now: {show: true}
@@ -224,6 +275,15 @@ views:
                 color: "#d62728"
                 type: area
                 opacity: 0.25
+                curve: stepline
+                yaxis_id: n
+                transform: "return x === 'on' ? 5 : 0;"
+                group_by: {func: max, duration: 5min}
+              - entity: binary_sensor.pac_conditions_de_givrage
+                name: Zone de givrage
+                color: "#7fb3d5"
+                type: area
+                opacity: 0.15
                 curve: stepline
                 yaxis_id: n
                 transform: "return x === 'on' ? 5 : 0;"
@@ -326,6 +386,57 @@ views:
                 group_by: {func: avg, duration: 30min}
           - type: custom:apexcharts-card
             grid_options: {columns: full}
+            header: {show: true, title: "Extérieur - 7 jours", show_states: true, colorize_states: true}
+            graph_span: 7d
+            now: {show: true}
+            apex_config:
+              chart: {height: 240, zoom: {enabled: true}, toolbar: {show: true}}
+              tooltip: {shared: true}
+            yaxis:
+              - id: t
+                decimals: 1
+                apex_config: {title: {text: "°C"}}
+              - id: hr
+                opposite: true
+                min: 0
+                max: 100
+                decimals: 0
+                apex_config: {title: {text: "HR %"}}
+            series:
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Météo-France
+                color: "#4c78a8"
+                yaxis_id: t
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.temperature_terrasse_temperature
+                name: Terrasse (soleil le jour)
+                color: "#f58518"
+                yaxis_id: t
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.pac_point_de_rosee_terrasse
+                name: Point de rosée
+                color: "#54a24b"
+                stroke_dash: 4
+                yaxis_id: t
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.temperature_terrasse_humidity
+                name: Humidité terrasse
+                color: "#9ecae9"
+                type: area
+                opacity: 0.2
+                yaxis_id: hr
+                group_by: {func: avg, duration: 30min}
+              - entity: binary_sensor.pac_conditions_de_givrage
+                name: Zone de givrage
+                color: "#7fb3d5"
+                type: area
+                opacity: 0.25
+                curve: stepline
+                yaxis_id: hr
+                transform: "return x === 'on' ? 100 : 0;"
+                group_by: {func: max, duration: 30min}
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
             header: {show: true, title: "Puissance et demande - 7 jours", show_states: true, colorize_states: true}
             graph_span: 7d
             now: {show: true}
@@ -367,6 +478,15 @@ views:
                 color: "#d62728"
                 type: area
                 opacity: 0.25
+                curve: stepline
+                yaxis_id: n
+                transform: "return x === 'on' ? 5 : 0;"
+                group_by: {func: max, duration: 30min}
+              - entity: binary_sensor.pac_conditions_de_givrage
+                name: Zone de givrage
+                color: "#7fb3d5"
+                type: area
+                opacity: 0.15
                 curve: stepline
                 yaxis_id: n
                 transform: "return x === 'on' ? 5 : 0;"

@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 AIRZONE_IP = "192.168.1.32"
 PAPP = "sensor.0x00158d000638db56_papp"
 TEXT = "sensor.gallargues_le_montueux_temperature"
+TERR_T = "sensor.temperature_terrasse_temperature"
+TERR_HR = "sensor.temperature_terrasse_humidity"
 NOTIFY = "notify.mobile_app_iphone_de_quentin"
 ZONES = {1: "Ch. amis", 2: "Ch. Maé", 3: "Ch. Lou", 4: "Salon", 6: "Ch. parents"}
 SCAN = 30
@@ -197,6 +199,17 @@ w(f"""      - name: "PAC puissance maison"
         state_class: measurement
         availability: "{{{{ states('{PAPP}') | is_number }}}}"
         state: "{{{{ states('{PAPP}') | float }}}}"
+      - name: "PAC point de rosée terrasse"
+        unique_id: pac_point_rosee_terrasse
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        icon: mdi:water-thermometer
+        availability: "{{{{ states('{TERR_T}') | is_number and states('{TERR_HR}') | is_number and states('{TERR_HR}') | float > 0 }}}}"
+        state: >
+          {{% set t = states('{TERR_T}') | float %}}
+          {{% set g = (states('{TERR_HR}') | float / 100) | log + 17.62 * t / (243.12 + t) %}}
+          {{{{ (243.12 * g / (17.62 - g)) | round(1) }}}}
       - name: "PAC zones en demande"
         unique_id: pac_zones_en_demande
         icon: mdi:home-thermometer
@@ -242,6 +255,13 @@ w(f"""      - name: "PAC puissance maison"
         unique_id: pac_horloge_decalee
         device_class: problem
         state: "{{{{ state_attr('sensor.pac_horloge_centrale','decalage_min') | int(0) | abs > 5 }}}}"
+      - name: "PAC conditions de givrage"
+        unique_id: pac_conditions_givrage
+        icon: mdi:snowflake-alert
+        # Zone de givrage maximal de la batterie extérieure : 0 à 7 °C (Météo-France) et HR terrasse >= 75 %
+        availability: "{{{{ states('{TEXT}') | is_number and states('{TERR_HR}') | is_number }}}}"
+        state: >
+          {{{{ 0 <= states('{TEXT}') | float <= 7 and states('{TERR_HR}') | float >= 75 }}}}
       - name: "PAC Modbus muet"
         unique_id: pac_modbus_muet
         device_class: problem
