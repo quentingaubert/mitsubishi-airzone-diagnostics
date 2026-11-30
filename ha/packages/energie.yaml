@@ -1,0 +1,12 @@
+# Énergie - géré dans le repo mitsubishi-airzone-diagnostics
+# Les spots du couloir ne remontent qu'une puissance : on l'intègre en kWh pour le panneau Énergie.
+sensor:
+  - platform: integration
+    name: "Spots couloir énergie"
+    unique_id: spots_couloir_energie
+    source: sensor.0x60b763fffe1482a6_power
+    method: left
+    unit_prefix: k
+    round: 3
+    max_sub_interval:
+      minutes: 15

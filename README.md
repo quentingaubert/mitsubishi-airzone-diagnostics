@@ -32,6 +32,7 @@ Déploiement (SSH, hôte `homeassistant`) :
 ```bash
 python3 -I scripts/gen_ha_package.py
 scp ha/packages/pac_airzone.yaml homeassistant:/config/packages/
+scp ha/packages/energie.yaml homeassistant:/config/packages/
 scp ha/dashboards/pac_airzone.yaml homeassistant:/config/dashboards/
 ssh homeassistant 'ha core check'   # puis reload modbus/template ou restart
 ```

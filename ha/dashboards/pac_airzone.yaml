@@ -776,6 +776,141 @@ views:
                 - binary_sensor.pac_modbus_muet
 
   # ---------------------------------------------------------------------------
+  - title: Énergie
+    path: energie
+    icon: mdi:lightning-bolt
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Consommation de la maison (Linky) et température extérieure
+          - type: markdown
+            content: >-
+              Prix TTC configurés dans le panneau Énergie : HP 0,2142 €/kWh, HC 0,1589 €/kWh,
+              abonnement 1,45 €/jour (facture ilek du 18/11/2026, contrat indexé TRV : à mettre à jour en février et en août).
+              La PAC n'est pas mesurée séparément : son poids se lit dans l'écart entre jours froids et jours doux.
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Par heure - 3 jours", show_states: false}
+            graph_span: 3d
+            span: {end: hour}
+            apex_config:
+              chart: {height: 280, stacked: true, toolbar: {show: true}}
+              legend: {show: true}
+              tooltip: {shared: true}
+              plotOptions: {bar: {columnWidth: "75%"}}
+            yaxis:
+              - id: kwh
+                min: 0
+                decimals: 0
+                apex_config: {title: {text: "kWh"}}
+              - id: t
+                opposite: true
+                decimals: 0
+                apex_config: {title: {text: "Extérieur °C"}}
+            series:
+              - entity: sensor.zlinky_hchp
+                name: Heures pleines
+                type: column
+                color: "#4c78a8"
+                yaxis_id: kwh
+                statistics: {type: change, period: hour, align: start}
+              - entity: sensor.zlinky_hchc
+                name: Heures creuses
+                type: column
+                color: "#9ecae9"
+                yaxis_id: kwh
+                statistics: {type: change, period: hour, align: start}
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Extérieur (moyenne)
+                type: line
+                stroke_width: 1.5
+                color: "#e45756"
+                yaxis_id: t
+                statistics: {type: mean, period: hour, align: start}
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Par jour - 30 jours", show_states: false}
+            graph_span: 30d
+            span: {end: day}
+            apex_config:
+              chart: {height: 320, stacked: true, toolbar: {show: true}}
+              legend: {show: true}
+              tooltip: {shared: true}
+              plotOptions: {bar: {columnWidth: "75%"}}
+            yaxis:
+              - id: kwh
+                min: 0
+                decimals: 0
+                apex_config: {title: {text: "kWh"}}
+              - id: t
+                opposite: true
+                decimals: 0
+                apex_config: {title: {text: "Extérieur °C"}}
+            series:
+              - entity: sensor.zlinky_hchp
+                name: Heures pleines
+                type: column
+                color: "#4c78a8"
+                yaxis_id: kwh
+                statistics: {type: change, period: day, align: start}
+              - entity: sensor.zlinky_hchc
+                name: Heures creuses
+                type: column
+                color: "#9ecae9"
+                yaxis_id: kwh
+                statistics: {type: change, period: day, align: start}
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Extérieur (moyenne)
+                type: line
+                stroke_width: 1.5
+                color: "#e45756"
+                yaxis_id: t
+                statistics: {type: mean, period: day, align: start}
+          - type: custom:apexcharts-card
+            grid_options: {columns: full}
+            header: {show: true, title: "Par mois - depuis mars 2026", show_states: false}
+            graph_span: 10month
+            span: {end: month}
+            apex_config:
+              chart: {height: 320, stacked: true, toolbar: {show: true}}
+              legend: {show: true}
+              tooltip: {shared: true}
+              plotOptions: {bar: {columnWidth: "75%"}}
+            yaxis:
+              - id: kwh
+                min: 0
+                decimals: 0
+                apex_config: {title: {text: "kWh"}}
+              - id: t
+                opposite: true
+                decimals: 0
+                apex_config: {title: {text: "Extérieur °C"}}
+            series:
+              - entity: sensor.zlinky_hchp
+                name: Heures pleines
+                type: column
+                color: "#4c78a8"
+                yaxis_id: kwh
+                statistics: {type: change, period: month, align: start}
+              - entity: sensor.zlinky_hchc
+                name: Heures creuses
+                type: column
+                color: "#9ecae9"
+                yaxis_id: kwh
+                statistics: {type: change, period: month, align: start}
+              - entity: sensor.gallargues_le_montueux_temperature
+                name: Extérieur (moyenne)
+                type: line
+                stroke_width: 1.5
+                color: "#e45756"
+                yaxis_id: t
+                statistics: {type: mean, period: month, align: start}
+
+  # ---------------------------------------------------------------------------
   - title: Historique
     path: historique
     icon: mdi:history
