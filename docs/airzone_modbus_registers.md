@@ -19,7 +19,9 @@ et le statut de vérification. Lecture seule uniquement.
 | 10 | 10 | Zones présentes 17-32 | ✅ 0 |
 | 16 | « 10 » = 0x10 | Entrées/sondes : b0 alarme feu, b1 module radio, b2/b3 sonde reprise court-circuit/absente, b4/b5 sonde chaudière | lu 0 |
 | 17 | - | Non documenté. 0x8324 ≈ firmware centrale 3.24 + bit 15 | hypothèse |
-| 18 | « 12 » = 0x12 | Consigne minimale ×10 (« disable cooling = 170 ») | ✅ 170 puis 180 |
+| 18 | « 12 » = 0x12 | Consigne minimale ×10 = consigne la plus basse des zones (180 → 190 quand Lou passe de 18 à 19,5) | ✅ 170 puis 180 |
+| 19 | - | Non documenté. **Consigne envoyée à l'unité ×10 = consigne la plus haute des zones** (195 → 200 → 205 quand le salon passe à 20 puis 20,5) | ✅ corrélation 29-30/11 |
+| 20 | - | Non documenté. Octet haut 0x18 constant ; **octet bas 0-9 = niveau de demande transmis à l'unité**, suit le nombre (pondéré) de registres ouverts : 0 quand tout est satisfait, 9 = maximum observé | ✅ corrélation 29-30/11 |
 | 48 | « 30 » = 0x30 | Erreur passerelle unité : **bit 3 = erreur de communication passerelle AC** | lu 0x7001 → bit 3 = 0, pas d'erreur |
 | 80 | « 50 » = 0x50 | **Bits 0-7 erreur unité AC, bits 8-11 fabricant (2 = Mitsubishi Electric), bits 13-15 vitesse unité AC** | lu 0xD258 → fabricant 2 ✅, vitesse 6, octet erreur 0x58 (à interpréter) |
 | 97 | 0x61 | Fabricant | ✅ 2 = Mitsubishi Electric |
