@@ -25,6 +25,12 @@ views:
             entity: sensor.pac_zones_servies
             name: Zones servies (registre ouvert)
           - type: tile
+            entity: sensor.0xa4c1381b4accffff_temperature
+            name: Soufflage salon
+          - type: tile
+            entity: sensor.pac_ecart_soufflage_salon
+            name: Écart soufflage - salon
+          - type: tile
             entity: binary_sensor.pac_bridage
             name: Bridage (demande max, faible puissance)
           - type: tile
@@ -166,6 +172,13 @@ views:
                 stroke_width: 1.5
                 name: Salon
                 color: "#e45756"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 5min}
+              - entity: sensor.0xa4c1381b4accffff_temperature
+                stroke_width: 1.5
+                name: Soufflage salon
+                color: "#ff7f0e"
+                stroke_dash: 3
                 yaxis_id: temp
                 group_by: {func: avg, duration: 5min}
               - entity: sensor.pac_ch_mae_temperature
@@ -403,6 +416,13 @@ views:
                 stroke_width: 1.5
                 name: Salon
                 color: "#e45756"
+                yaxis_id: temp
+                group_by: {func: avg, duration: 30min}
+              - entity: sensor.0xa4c1381b4accffff_temperature
+                stroke_width: 1.5
+                name: Soufflage salon
+                color: "#ff7f0e"
+                stroke_dash: 3
                 yaxis_id: temp
                 group_by: {func: avg, duration: 30min}
               - entity: sensor.pac_ch_mae_temperature

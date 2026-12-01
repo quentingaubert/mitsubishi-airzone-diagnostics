@@ -11,6 +11,7 @@ PAPP = "sensor.0x00158d000638db56_papp"
 TEXT = "sensor.gallargues_le_montueux_temperature"
 TERR_T = "sensor.temperature_terrasse_temperature"
 TERR_HR = "sensor.temperature_terrasse_humidity"
+SOUFF = "sensor.0xa4c1381b4accffff_temperature"   # sonde Zigbee dans une bouche de soufflage du salon (posée le 01/12/2026)
 NOTIFY = "notify.mobile_app_iphone_de_quentin"
 ZONES = {1: "Ch. amis", 2: "Ch. Maé", 3: "Ch. Lou", 4: "Salon", 6: "Ch. parents"}
 SCAN = 30
@@ -232,6 +233,16 @@ w(f"""      - name: "PAC puissance maison"
           {{% set td = states('sensor.pac_point_de_rosee_terrasse') | float %}}
           {{% set t = states('{TEXT}') | float %}}
           {{{{ [100, 100 * e ** (17.62 * td / (243.12 + td) - 17.62 * t / (243.12 + t))] | min | round(0) }}}}
+      - name: "PAC écart soufflage salon"
+        unique_id: pac_ecart_soufflage_salon
+        unit_of_measurement: "K"
+        state_class: measurement
+        icon: mdi:thermometer-chevron-up
+        # Soufflage moins température du salon. Significatif seulement registre du salon ouvert.
+        availability: "{{{{ states('{SOUFF}') | is_number and states('sensor.pac_salon_temperature') | is_number }}}}"
+        state: "{{{{ (states('{SOUFF}') | float - states('sensor.pac_salon_temperature') | float) | round(1) }}}}"
+        attributes:
+          registre_salon_ouvert: "{{{{ is_state('binary_sensor.pac_salon_registre_ouvert','on') }}}}"
       - name: "PAC zones en demande"
         unique_id: pac_zones_en_demande
         icon: mdi:home-thermometer
@@ -427,6 +438,7 @@ automation:
       - variables:
           resume: >
             niveau de demande {{{{ states('sensor.pac_niveau_de_demande_airzone') }}}}/9,
+            soufflage salon {{{{ states('{SOUFF}') }}}} °C,
             {{{{ states('sensor.pac_zones_en_demande') }}}} zones en demande,
             écart moyen {{{{ states('sensor.pac_ecart_moyen_zones_en_demande') }}}} K,
             progression {{{{ states('sensor.pac_progression_moyenne_zones_en_demande') }}}} K/h,
