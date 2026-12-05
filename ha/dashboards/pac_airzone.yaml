@@ -32,7 +32,7 @@ views:
             name: Écart soufflage - salon
           - type: tile
             entity: binary_sensor.pac_bridage
-            name: Bridage (demande max, faible puissance)
+            name: Bridage (forte demande, soufflage tiède)
           - type: tile
             entity: sensor.pac_niveau_de_demande_airzone
             name: Niveau de demande Airzone (0-9)

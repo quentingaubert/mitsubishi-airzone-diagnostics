@@ -330,17 +330,24 @@ w(f"""      - name: "PAC bridage"
         unique_id: pac_bridage
         device_class: problem
         icon: mdi:speedometer-slow
-        # L'Airzone demande (presque) le maximum (niveau R20 >= 7) mais la maison consomme
-        # moins de 2000 VA en moyenne sur 15 min, pendant 30 min : la PAC se limite elle-même.
-        # Indépendant des changements de consigne et de l'aération. Vu le 30/11/2026 6h39-7h29.
+        # L'Airzone demande beaucoup (niveau R20 >= 5) et le registre du salon est ouvert, mais l'air
+        # soufflé dans le salon dépasse la pièce de moins de 6 K (froid : est moins de 6 K sous la pièce)
+        # pendant 30 min. Indépendant du Linky (charges domestiques) et des consignes.
+        # Rejoué sur 01-05/12/2026 : environ un épisode par jour (PAC limitée en continu, soufflage 21-24 °C).
+        # Après réparation, on attend 35 °C ou plus au soufflage en chauffage.
         state: >
-          {{{{ states('sensor.pac_mode_systeme') in ['Chauffage','Chauffage air','Froid']
-             and states('sensor.pac_niveau_de_demande_airzone') | int(0) >= 7
-             and states('sensor.pac_puissance_maison_15_min') | float(9999) < 2000 }}}}
+          {{% set m = states('sensor.pac_mode_systeme') %}}
+          {{% set e = states('sensor.pac_ecart_soufflage_salon') | float(99) %}}
+          {{{{ m in ['Chauffage','Chauffage air','Froid']
+             and states('sensor.pac_niveau_de_demande_airzone') | int(0) >= 5
+             and is_state('binary_sensor.pac_salon_registre_ouvert','on')
+             and ((m != 'Froid' and e < 6) or (m == 'Froid' and -e < 6)) }}}}
         delay_on: "00:30:00"
-        delay_off: "00:30:00"
+        delay_off: "01:00:00"
         attributes:
           niveau_demande: "{{{{ states('sensor.pac_niveau_de_demande_airzone') }}}}"
+          soufflage: "{{{{ states('{SOUFF}') }}}}"
+          ecart_soufflage: "{{{{ states('sensor.pac_ecart_soufflage_salon') }}}}"
           puissance_15min: "{{{{ states('sensor.pac_puissance_maison_15_min') }}}}\"""")
 
 SP_LIST = "[" + ", ".join(f"'sensor.pac_{SLUG[z]}_consigne'" for z in ZONES) + "]"
@@ -448,7 +455,7 @@ automation:
             R80 {{{{ state_attr('sensor.pac_code_erreur_unite','r80_hex') }}}},
             R48 {{{{ state_attr('binary_sensor.pac_erreur_communication_passerelle','r48_hex') }}}}
           titre: >
-            {{{{ {{'debut':'PAC : anomalie de rendement','fin':'PAC : fin d’anomalie','com':'PAC : erreur communication passerelle','bridage':'PAC : bridage (demande max, faible puissance)','fin_bridage':'PAC : fin de bridage'}}[trigger.id] }}}}
+            {{{{ {{'debut':'PAC : anomalie de rendement','fin':'PAC : fin d’anomalie','com':'PAC : erreur communication passerelle','bridage':'PAC : bridage (forte demande, soufflage tiède)','fin_bridage':'PAC : fin de bridage'}}[trigger.id] }}}}
       - action: logbook.log
         data:
           name: "{{{{ titre }}}}"
