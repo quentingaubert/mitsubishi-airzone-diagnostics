@@ -12,6 +12,50 @@ TEXT = "sensor.gallargues_le_montueux_temperature"
 TERR_T = "sensor.temperature_terrasse_temperature"
 TERR_HR = "sensor.temperature_terrasse_humidity"
 SOUFF = "sensor.0xa4c1381b4accffff_temperature"   # sonde Zigbee dans une bouche de soufflage du salon (posée le 01/12/2026)
+
+# --- statut global (vert / orange / rouge) pour l'onglet Statut ----------------------------------
+STATUT = """      - name: "PAC statut"
+        unique_id: pac_statut
+        # Rouge : bridage confirmé, ou panne de communication / erreur de zone.
+        # Orange : signe précurseur (soufflage tiède depuis moins de 30 min, pièces > 1 °C sous la consigne,
+        #          pièces qui ne progressent pas, sonde de soufflage indisponible ou pile faible).
+        # Vert : aucun de ces signes.
+        state: >
+          {% set rouge = [
+            is_state('binary_sensor.pac_bridage','on'),
+            is_state('binary_sensor.pac_erreur_communication_passerelle','on'),
+            is_state('binary_sensor.pac_modbus_muet','on'),
+            ZONE_ERR ] | select | list | count %}
+          {% set e = states('sensor.pac_ecart_soufflage_salon') | float(99) %}
+          {% set m = states('sensor.pac_mode_systeme') %}
+          {% set tiede = states('sensor.pac_niveau_de_demande_airzone') | int(0) >= 5
+               and is_state('binary_sensor.pac_salon_registre_ouvert','on')
+               and ((m != 'Froid' and e < 6) or (m == 'Froid' and -e < 6)) %}
+          {% set orange = [
+            tiede,
+            states('sensor.pac_ecart_moyen_zones_en_demande') | float(0) >= 1,
+            is_state('binary_sensor.pac_anomalie_rendement','on'),
+            not states('SOUFF') | is_number,
+            states('SOUFF_BAT') | float(100) < 20 ] | select | list | count %}
+          {{ 'Problème' if rouge else ('À surveiller' if orange else 'Normal') }}
+        icon: >
+          {{ {'Problème':'mdi:alert-circle','À surveiller':'mdi:alert','Normal':'mdi:check-circle'}.get(this.state, 'mdi:help-circle') }}
+        attributes:
+          couleur: "{{ {'Problème':'rouge','À surveiller':'orange','Normal':'vert'}.get(this.state, 'gris') }}"
+          raisons: >
+            {% set e = states('sensor.pac_ecart_soufflage_salon') | float(99) %}
+            {% set m = states('sensor.pac_mode_systeme') %}
+            {% set ns = namespace(r=[]) %}
+            {% if is_state('binary_sensor.pac_bridage','on') %}{% set ns.r = ns.r + ['🔴 Bridage : forte demande mais soufflage à ' ~ states('SOUFF') ~ ' °C (+' ~ states('sensor.pac_ecart_soufflage_salon') ~ ' K) depuis plus de 30 min'] %}
+            {% elif states('sensor.pac_niveau_de_demande_airzone') | int(0) >= 5 and is_state('binary_sensor.pac_salon_registre_ouvert','on') and ((m != 'Froid' and e < 6) or (m == 'Froid' and -e < 6)) %}{% set ns.r = ns.r + ['🟠 Soufflage tiède depuis peu (' ~ states('SOUFF') ~ ' °C), à surveiller'] %}{% endif %}
+            {% if is_state('binary_sensor.pac_erreur_communication_passerelle','on') %}{% set ns.r = ns.r + ['🔴 Erreur de communication Airzone - PAC'] %}{% endif %}
+            {% if is_state('binary_sensor.pac_modbus_muet','on') %}{% set ns.r = ns.r + ['🔴 Airzone injoignable (Modbus)'] %}{% endif %}
+            {% if ZONE_ERR %}{% set ns.r = ns.r + ['🔴 Erreur signalée sur une zone (thermostat ou registre)'] %}{% endif %}
+            {% if states('sensor.pac_ecart_moyen_zones_en_demande') | float(0) >= 1 %}{% set ns.r = ns.r + ['🟠 Pièces en moyenne à ' ~ states('sensor.pac_ecart_moyen_zones_en_demande') ~ ' °C sous la consigne'] %}{% endif %}
+            {% if is_state('binary_sensor.pac_anomalie_rendement','on') %}{% set ns.r = ns.r + ['🟠 Les pièces ne progressent pas malgré la demande'] %}{% endif %}
+            {% if not states('SOUFF') | is_number %}{% set ns.r = ns.r + ['🟠 Sonde de soufflage indisponible'] %}
+            {% elif states('SOUFF_BAT') | float(100) < 20 %}{% set ns.r = ns.r + ['🟠 Pile de la sonde de soufflage faible'] %}{% endif %}
+            {{ ns.r | join('\\n') if ns.r else '🟢 Rien à signaler' }}"""
 NOTIFY = "notify.mobile_app_iphone_de_quentin"
 ZONES = {1: "Ch. amis", 2: "Ch. Maé", 3: "Ch. Lou", 4: "Salon", 6: "Ch. parents"}
 SCAN = 30
@@ -281,8 +325,9 @@ w(f"""      - name: "PAC puissance maison"
             {{% endif %}}
           {{% endfor %}}
           {{{{ (ns.v | sum / ns.v | count) | round(2) if ns.v else 0 }}}}
-
-  - binary_sensor:
+""")
+w(STATUT.replace("ZONE_ERR", "(" + " or ".join(f"is_state('binary_sensor.pac_{SLUG[z]}_erreur_zone','on')" for z in ZONES) + ")").replace("SOUFF_BAT", SOUFF.replace("_temperature", "_battery")).replace("SOUFF", SOUFF))
+w(f"""  - binary_sensor:
       - name: "PAC erreur communication passerelle"
         unique_id: pac_erreur_com_passerelle
         device_class: problem
@@ -349,6 +394,7 @@ w(f"""      - name: "PAC bridage"
           soufflage: "{{{{ states('{SOUFF}') }}}}"
           ecart_soufflage: "{{{{ states('sensor.pac_ecart_soufflage_salon') }}}}"
           puissance_15min: "{{{{ states('sensor.pac_puissance_maison_15_min') }}}}\"""")
+
 
 SP_LIST = "[" + ", ".join(f"'sensor.pac_{SLUG[z]}_consigne'" for z in ZONES) + "]"
 w(f"""      - name: "PAC anomalie rendement"

@@ -2,6 +2,73 @@
 title: PAC Airzone
 views:
   # ---------------------------------------------------------------------------
+  - title: Statut
+    path: statut
+    icon: mdi:traffic-light
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: markdown
+            grid_options: {columns: full}
+            content: >-
+              {% set s = states('sensor.pac_statut') %}
+              {% set p = {'Problème':'🔴','À surveiller':'🟠','Normal':'🟢'}.get(s,'⚪') %}
+              # {{ p }} {{ s }}
+
+              {{ state_attr('sensor.pac_statut','raisons') | replace('\n', '  \n') }}
+
+
+              <small>Mis à jour {{ relative_time(states.sensor.pac_statut.last_changed) }} -
+              mode {{ states('sensor.pac_mode_systeme') | lower }}, dehors {{ states('sensor.gallargues_le_montueux_temperature') }} °C</small>
+          - type: heading
+            heading: Les éléments qui donnent le statut
+          - type: tile
+            entity: sensor.0xa4c1381b4accffff_temperature
+            name: Air soufflé (salon)
+          - type: tile
+            entity: sensor.pac_ecart_soufflage_salon
+            name: Air soufflé - pièce (cible ≥ 6 K)
+          - type: tile
+            entity: sensor.pac_niveau_de_demande_airzone
+            name: Demande de l'Airzone (0-9)
+          - type: tile
+            entity: sensor.pac_ecart_moyen_zones_en_demande
+            name: Retard moyen des pièces (°C)
+          - type: tile
+            entity: binary_sensor.pac_bridage
+            name: Bridage confirmé (30 min)
+          - type: tile
+            entity: binary_sensor.pac_anomalie_rendement
+            name: Pièces qui ne progressent pas
+          - type: tile
+            entity: binary_sensor.pac_erreur_communication_passerelle
+            name: Communication Airzone - PAC
+          - type: tile
+            entity: sensor.pac_zones_servies
+            name: Zones servies
+          - type: history-graph
+            title: Statut et air soufflé - 24 h
+            hours_to_show: 24
+            grid_options: {columns: full}
+            entities:
+              - entity: sensor.pac_statut
+                name: Statut
+              - entity: sensor.0xa4c1381b4accffff_temperature
+                name: Air soufflé
+              - entity: sensor.pac_salon_temperature
+                name: Salon
+          - type: markdown
+            grid_options: {columns: full}
+            content: >-
+              **Lecture** - 🟢 normal ; 🟠 signe à surveiller (air soufflé tiède depuis peu, pièces à plus de 1 °C
+              sous la consigne, pièces qui ne progressent pas, sonde de soufflage indisponible) ; 🔴 problème
+              (bridage confirmé : l'Airzone demande beaucoup mais l'air soufflé reste à moins de 6 °C au-dessus
+              de la pièce pendant 30 min, ou panne de communication, ou erreur de zone).
+              Une PAC qui fonctionne bien souffle à 35 °C ou plus quand la demande est forte.
+  # ---------------------------------------------------------------------------
   - title: Vue d'ensemble
     path: apercu
     icon: mdi:heat-pump
